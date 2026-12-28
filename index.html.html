@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* Community account, private messaging and trust UI */
+.account-btn{border:1.5px solid var(--line);background:var(--surface);border-radius:13px;min-height:42px;padding:0 13px;font-weight:600;cursor:pointer;color:var(--ink)}
+.account-pill{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:999px;padding:5px 10px;font-size:.85rem}
+.account-avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:var(--on-brand);font-weight:700}
+.auth-cover[hidden]{display:none!important}
+.auth-cover{position:fixed;inset:0;z-index:120;background:linear-gradient(140deg,#08153d,#203fc0);display:grid;place-items:center;padding:20px}
+.auth-card{width:min(460px,100%);background:#fff;color:#142044;border-radius:26px;padding:30px;box-shadow:0 28px 90px #02091f66}
+.auth-card h2{font:700 1.8rem var(--font-display);margin:10px 0 6px}.auth-card p{color:#62708f;font-size:.94rem}
+.auth-logo{width:54px;height:54px;border-radius:17px;background:#ffc83d;display:grid;place-items:center;font-size:1.6rem}
+.auth-card input{width:100%;height:48px;border:1px solid #d6dff0;border-radius:12px;padding:0 13px;margin-top:8px;color:#142044;background:#fff}
+.auth-action{width:100%;height:48px;border:0;border-radius:12px;background:#2447d6;color:white;font-weight:700;margin-top:12px;cursor:pointer}
+.auth-google{background:#fff;color:#24304e;border:1px solid #d6dff0;display:flex;align-items:center;justify-content:center;gap:10px}
+.auth-note{font-size:.78rem!important;margin-top:14px;color:#73809a!important}
+.chat-box{display:grid;gap:10px;margin-top:12px}.chat-messages{height:240px;overflow:auto;background:var(--surface-2);border-radius:15px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.chat-msg{max-width:85%;padding:9px 12px;border-radius:14px;background:var(--surface);font-size:.9rem;overflow-wrap:anywhere}.chat-msg.mine{align-self:flex-end;background:var(--brand);color:var(--on-brand)}.chat-msg small{display:block;opacity:.7;font-size:.7rem}
+.chat-compose{display:flex;gap:8px}.chat-compose input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}
+.chat-cta{margin-top:12px}.rank-pill{display:inline-flex;padding:3px 10px;border-radius:999px;background:#e9effa;color:#2447d6;font-weight:700;font-size:.78rem}
+@media(max-width:620px){.auth-card{padding:24px}.account-btn{min-height:38px;padding:0 9px;font-size:.82rem}}
+</style></head><body>
+<title>Lost & Found Community · ของหายได้คืน</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Prompt:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky header, navy hero with luggage-tag stats, category tiles, filter bar, photo card grid, 3-step post wizard in a sheet, guide */
+:root{
+  --gl:max(16px,env(safe-area-inset-left,0px)); --gr:max(16px,env(safe-area-inset-right,0px));
+  --bg:#F3F6FC; --surface:#FFFFFF; --surface-2:#E9EFFA; --ink:#0F1B3D; --muted:#53607D; --line:#D6DFF0;
+  --brand:#2447D6; --on-brand:#FFFFFF;
+  --sun:#FFC83D; --on-sun:#2B2000;
+  --lost:#D93A2E; --on-lost:#FFFFFF; --lost-bg:#FDE6E3;
+  --found:#0B8577; --on-found:#FFFFFF; --found-bg:#D8F3EE;
+  --done:#5A6784; --on-done:#FFFFFF;
+  --danger:#B3261E; --star:#F5A300;
+  --hero-a:#0E1B4D; --hero-b:#2342C4; --hero-ink:#FFFFFF; --hero-mute:#CBD6FF;
+  --font-display:'Prompt',system-ui,'Noto Sans Thai',sans-serif;
+  --font-body:'IBM Plex Sans Thai',system-ui,'Noto Sans Thai',sans-serif;
+  --shadow:0 1px 2px rgba(15,27,61,.06),0 14px 30px -16px rgba(15,27,61,.3);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#090F26; --surface:#121B3A; --surface-2:#1A2650; --ink:#EAF0FF; --muted:#9FB0D8; --line:#2A3868;
+  --brand:#86A2FF; --on-brand:#0A1240;
+  --lost:#FF7B6E; --on-lost:#330A06; --lost-bg:#3D1A1A;
+  --found:#3DDBC6; --on-found:#04211D; --found-bg:#10353A;
+  --done:#9FB0D8; --on-done:#0B1230; --danger:#FF8A80;
+  --hero-a:#0B1438; --hero-b:#1B34A0;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 14px 30px -16px rgba(0,0,0,.7); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#090F26; --surface:#121B3A; --surface-2:#1A2650; --ink:#EAF0FF; --muted:#9FB0D8; --line:#2A3868;
+  --brand:#86A2FF; --on-brand:#0A1240;
+  --lost:#FF7B6E; --on-lost:#330A06; --lost-bg:#3D1A1A;
+  --found:#3DDBC6; --on-found:#04211D; --found-bg:#10353A;
+  --done:#9FB0D8; --on-done:#0B1230; --danger:#FF8A80;
+  --hero-a:#0B1438; --hero-b:#1B34A0;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 14px 30px -16px rgba(0,0,0,.7); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--font-body);padding-left:var(--gl);padding-right:var(--gr);padding-block:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--surface)}
+h1,h2,h3{font-family:var(--font-display);line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--surface);border-bottom:1px solid var(--line);margin-left:calc(-1*var(--gl));margin-right:calc(-1*var(--gr));padding-left:var(--gl);padding-right:var(--gr)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:70px;flex-wrap:wrap;padding-block:10px}
+.top{box-shadow:0 8px 28px rgba(15,27,61,.07)}
+.top .brand{flex:0 0 auto}
+.top .status{order:5}
+.top .account-btn{order:3}
+.top .hbtn{order:4}
+.top .pts{order:5}
+.top .btn.lost,.top .btn.found{order:6}
+.top .quick-search{order:2;display:flex;align-items:center;gap:8px;flex:1 1 250px;max-width:430px;margin-left:auto}
+.top .quick-search input{width:100%;min-width:0;height:42px;border:1.5px solid var(--line);border-radius:13px;padding:0 14px 0 40px;background:var(--bg);color:var(--ink)}
+.top .quick-search .qwrap{position:relative;flex:1}
+.top .quick-search svg{position:absolute;left:13px;top:12px;width:18px;height:18px;color:var(--muted)}
+.top .quick-search button{height:42px;border:0;border-radius:12px;background:var(--brand);color:var(--on-brand);font-weight:700;padding:0 14px;cursor:pointer}
+@media(max-width:760px){.top .wrap{gap:8px}.top .quick-search{order:7;flex-basis:100%;max-width:none;margin:2px 0 0}.top .status{display:none}.top .btn.lost,.top .btn.found{font-size:.78rem;min-height:36px;padding:0 9px}.top .account-btn{margin-left:auto}}
+.brand{display:flex;align-items:center;gap:10px;font:600 1.1rem var(--font-display);margin-right:auto;text-decoration:none;color:var(--ink)}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--sun);color:var(--on-sun);display:grid;place-items:center;flex:none}
+.logo svg{width:22px;height:22px}
+.brand small{display:block;font:400 .72rem var(--font-body);color:var(--muted);line-height:1.1}
+.status{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.status.ok i{background:var(--found)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:14px;border:1.5px solid transparent;font-weight:600;cursor:pointer;background:var(--surface-2);text-decoration:none;white-space:nowrap;transition:transform .12s ease,box-shadow .12s ease}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn svg{width:19px;height:19px;flex:none}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.lost{background:var(--lost);color:var(--on-lost)}
+.btn.found{background:var(--found);color:var(--on-found)}
+.btn.brand{background:var(--brand);color:var(--on-brand)}
+.btn.sun{background:var(--sun);color:var(--on-sun)}
+.btn.line{background:transparent;border-color:var(--line)}
+.btn.danger{background:transparent;border-color:var(--danger);color:var(--danger)}
+.btn.sm{min-height:40px;padding:0 15px;font-size:.92rem}
+
+/* hero */
+.hero-band{margin-left:calc(-1*var(--gl));margin-right:calc(-1*var(--gr));padding-left:var(--gl);padding-right:var(--gr);color:var(--hero-ink);border-radius:0 0 36px 36px;overflow:hidden;
+  background:radial-gradient(520px 320px at 88% 8%,rgba(255,200,61,.28),transparent 70%),radial-gradient(rgba(255,255,255,.09) 1.2px,transparent 1.6px) 0 0/22px 22px,linear-gradient(135deg,var(--hero-a),var(--hero-b))}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:36px;align-items:center;padding-block:48px 56px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:500 .85rem var(--font-body);color:var(--hero-ink);background:rgba(255,255,255,.14);padding:5px 14px 5px 10px;border-radius:999px;margin-bottom:16px}
+.eyebrow svg{width:16px;height:16px;color:var(--sun)}
+.hero h1{font-size:clamp(2.2rem,6vw,3.8rem);font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.hero h1 em{font-style:normal;color:var(--sun);display:block}
+.hero .lead{margin-top:16px;color:var(--hero-mute);max-width:52ch;font-size:1.05rem}
+.search{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
+.search .field{flex:1 1 260px;position:relative}
+.search input{width:100%;min-height:56px;padding:0 16px 0 50px;border-radius:16px;border:2px solid transparent;background:var(--surface);color:var(--ink);font-size:1.05rem;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
+.search .field svg{position:absolute;left:16px;top:16px;width:24px;height:24px;color:var(--muted)}
+.search .btn{min-height:56px}
+.cta{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cta span{color:var(--hero-mute);font-size:.88rem}
+
+.tags{display:grid;gap:14px;justify-items:start}
+.tg{position:relative;width:min(100%,330px);padding:30px 22px 14px 26px;display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-radius:6px 22px 22px 22px;
+  clip-path:polygon(38px 0,100% 0,100% 100%,0 100%,0 38px);
+  -webkit-mask:radial-gradient(circle 7px at 22px 20px,transparent 6.5px,#000 7.5px);mask:radial-gradient(circle 7px at 22px 20px,transparent 6.5px,#000 7.5px);
+  box-shadow:var(--shadow)}
+.tg .n{font:700 2.6rem/1 var(--font-display);font-variant-numeric:tabular-nums}
+.tg .t{font-size:.95rem;font-weight:500;text-align:right}
+.tg.tl{background:var(--lost);color:var(--on-lost);transform:rotate(-2.5deg)}
+.tg.tf{background:var(--found);color:var(--on-found);transform:rotate(1.5deg) translateX(22px)}
+.tg.td{background:var(--sun);color:var(--on-sun);transform:rotate(-1deg)}
+.tnote{font-size:.78rem;color:var(--hero-mute);min-height:1em}
+
+/* categories */
+.cats-sec{padding-block:36px 8px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sec-h h2{font-size:1.35rem}
+.sec-h p{color:var(--muted);font-size:.92rem}
+.cgrid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 14px;margin-inline:-4px}
+.ctile{display:grid;gap:4px;justify-items:center;text-align:center;padding:14px 8px 12px;border-radius:18px;border:2px solid transparent;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;min-width:0}
+.ctile:hover{transform:translateY(-2px)}
+.ctile .ci{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:var(--c);background:var(--surface-2);background:color-mix(in srgb,var(--c) 16%,var(--surface))}
+.ctile .ci svg{width:26px;height:26px}
+.ctile b{font:600 .88rem/1.3 var(--font-display);overflow-wrap:anywhere}
+.ctile small{color:var(--muted);font-size:.78rem}
+.ctile[aria-pressed="true"]{border-color:var(--c);background:var(--surface-2);background:color-mix(in srgb,var(--c) 12%,var(--surface))}
+.ctile{flex:0 0 126px;scroll-snap-align:start;transition:transform .18s,border-color .18s,box-shadow .18s}.ctile[aria-pressed="true"]{box-shadow:0 10px 26px color-mix(in srgb,var(--c) 18%,transparent)}.ctile .ci{width:52px;height:52px}
+@media (min-width:900px){.cgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;gap:12px;padding:4px 0 8px;margin-inline:0}.ctile{flex:none;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:0;justify-items:start;text-align:left;align-items:center;padding:12px 16px}.ctile .ci{grid-row:span 2}.ctile b,.ctile small{grid-column:2}}
+
+/* toolbar */
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:26px 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{min-height:44px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.tab b{font-variant-numeric:tabular-nums;font-weight:600;font-size:.82rem;background:var(--surface-2);padding:1px 8px;border-radius:999px}
+.tab[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.tab[aria-pressed="true"] b{background:rgba(255,255,255,.22);color:inherit}
+.selects{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.selects select{min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);max-width:100%}
+.sample-note{background:var(--surface-2);border-radius:14px;padding:10px 14px;font-size:.9rem;color:var(--muted);margin-bottom:14px}
+.result-line{color:var(--muted);font-size:.9rem;margin-bottom:12px}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,264px),1fr));gap:18px}
+.card{position:relative;background:var(--surface);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);min-width:0;transition:transform .15s ease}
+.card:hover{transform:translateY(-3px)}
+.thumb{position:relative;aspect-ratio:4/3;background:var(--surface-2);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{width:100%;height:100%;display:grid;place-items:center;color:var(--c,var(--muted));background:var(--surface-2);background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 28%,var(--surface)),color-mix(in srgb,var(--c) 10%,var(--surface)))}
+.ph svg{width:30%;height:30%;max-width:84px;max-height:84px;stroke-width:1.5}
+.thumb .badge{position:absolute;left:12px;top:12px}
+.pc{position:absolute;right:12px;top:12px;display:inline-flex;align-items:center;gap:5px;background:rgba(10,16,40,.7);color:#fff;font-size:.8rem;font-weight:600;padding:2px 10px 2px 8px;border-radius:999px}
+.pc svg{width:14px;height:14px}
+.card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.badge{display:inline-flex;align-items:center;font-size:.8rem;font-weight:600;padding:2px 12px;border-radius:999px;align-self:flex-start}
+.badge.lost{background:var(--lost);color:var(--on-lost)}
+.badge.found{background:var(--found);color:var(--on-found)}
+.badge.returned{background:var(--done);color:var(--on-done)}
+.card h3{font-size:1.05rem;font-weight:600;overflow-wrap:anywhere}
+.card h3 button{all:unset;cursor:pointer}
+.card h3 button::after{content:"";position:absolute;inset:0}
+.card h3 button:focus-visible{outline:3px solid var(--brand);outline-offset:-3px;border-radius:20px}
+.meta{display:grid;gap:3px;color:var(--muted);font-size:.88rem}
+.meta span{display:flex;gap:7px;align-items:flex-start;min-width:0}
+.meta svg{width:16px;height:16px;flex:none;margin-top:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;background:var(--surface-2);padding:1px 10px;border-radius:999px;color:var(--muted)}
+.dot{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(127,127,127,.5);display:inline-block;flex:none}
+.card.returned .thumb{filter:grayscale(.9) opacity(.8)}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:40px 20px;text-align:center;color:var(--muted);display:grid;gap:12px;justify-items:center}
+.skel{height:300px;border-radius:20px;background:var(--surface-2);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+
+footer{padding-block:28px 40px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);margin-top:32px}
+
+/* modal */
+.scrim{position:fixed;inset:0;z-index:80;background:rgba(5,10,30,.62);display:flex;align-items:flex-end;justify-content:center;padding:0 max(0px,env(safe-area-inset-left,0px)) 0 max(0px,env(safe-area-inset-right,0px))}
+.scrim[hidden]{display:none}
+.sheet{background:var(--surface);width:min(720px,100%);max-height:94dvh;overflow:auto;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));position:relative}
+@media (min-width:700px){.scrim{align-items:center;padding:20px}.sheet{border-radius:26px;padding:26px 28px}}
+.sheet h2{font-size:1.4rem;padding-right:44px;overflow-wrap:anywhere}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:14px;border:0;background:var(--surface-2);cursor:pointer;display:grid;place-items:center}
+.x svg{width:20px;height:20px}
+.gal{margin:14px 0}
+.gmain{border-radius:16px;overflow:hidden;background:var(--surface-2);aspect-ratio:4/3;display:grid;place-items:center}
+.gmain img{width:100%;height:100%;object-fit:contain;display:block}
+.gmain .ph{border-radius:0}
+.gth{display:flex;gap:8px;margin-top:8px}
+.gth button{width:64px;height:64px;border-radius:12px;overflow:hidden;border:2.5px solid transparent;padding:0;cursor:pointer;background:var(--surface-2)}
+.gth button[aria-current="true"]{border-color:var(--brand)}
+.gth img{width:100%;height:100%;object-fit:cover;display:block}
+.facts{display:grid;gap:10px;margin:14px 0;padding:0}
+.facts div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;font-size:.95rem}
+.facts dt{color:var(--muted)} .facts dd{margin:0;overflow-wrap:anywhere;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.contact{background:var(--surface-2);border-radius:16px;padding:14px 16px;display:grid;gap:8px;margin-top:6px}
+.contact .val{font:600 1.1rem var(--font-display);overflow-wrap:anywhere;user-select:all}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.match{margin-top:20px}
+.match h3{font-size:1rem;margin-bottom:8px}
+.match ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.match button{width:100%;text-align:left;background:var(--surface-2);border:1.5px solid transparent;border-radius:14px;padding:10px 12px;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.match button:hover{border-color:var(--muted)}
+.match small{color:var(--muted)}
+.tip{font-size:.85rem;color:var(--muted);margin-top:14px}
+
+/* wizard */
+.stepper{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stepper li{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);font-weight:500;min-width:0}
+.stepper i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font:600 .85rem var(--font-display)}
+.stepper i svg{width:16px;height:16px}
+.stepper li[aria-current="step"]{color:var(--ink)}
+.stepper li[aria-current="step"] i{background:var(--brand);color:var(--on-brand)}
+.stepper li.done i{background:var(--found);color:var(--on-found)}
+.stepper span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:520px){.stepper span{display:none}.stepper li[aria-current="step"] span{display:inline}.stepper{grid-template-columns:auto auto auto;justify-content:start;gap:14px}}
+form{display:grid;gap:18px;margin-top:18px}
+.pane{display:grid;gap:18px}
+.pane[hidden]{display:none}
+.fld{display:grid;gap:6px;min-width:0}
+.fld label,.fld legend{font-weight:600;font-size:.92rem;padding:0}
+.fld small{color:var(--muted);font-size:.82rem}
+.fld input[type=text],.fld input[type=date],.fld select,.fld textarea{width:100%;min-height:48px;padding:10px 13px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg)}
+.fld textarea{min-height:92px;resize:vertical}
+.err{color:var(--danger);font-size:.84rem}
+.fld [aria-invalid="true"]{border-color:var(--danger)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.two{grid-template-columns:1fr}.hero{grid-template-columns:1fr;padding-block:32px 40px}.tags{grid-template-columns:1fr;gap:12px}.tg.tf{transform:rotate(1.5deg)}}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg input,.rad input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;border:2px solid var(--line);cursor:pointer;font-weight:600;background:var(--bg);padding:0 8px}
+.seg label svg{width:20px;height:20px}
+.seg input:checked+label.l{background:var(--lost);color:var(--on-lost);border-color:var(--lost)}
+.seg input:checked+label.f{background:var(--found);color:var(--on-found);border-color:var(--found)}
+.seg input:focus-visible+label,.rad input:focus-visible+label{outline:3px solid var(--brand);outline-offset:2px}
+.pz{border:2px dashed var(--line);border-radius:18px;padding:18px;display:grid;gap:12px;justify-items:center;text-align:center;background:var(--surface-2)}
+.pz.drag{border-color:var(--brand)}
+.pz>svg{width:40px;height:40px;color:var(--brand)}
+.pz b{font:600 1rem var(--font-display)}
+.pz p{color:var(--muted);font-size:.86rem;max-width:44ch}
+.pz .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pgrid:empty{display:none}
+.pi{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--surface-2)}
+.pi img{width:100%;height:100%;object-fit:cover;display:block}
+.pi button{position:absolute;right:6px;top:6px;width:34px;height:34px;border-radius:10px;border:0;background:rgba(10,16,40,.75);color:#fff;cursor:pointer;display:grid;place-items:center}
+.pi button svg{width:16px;height:16px}
+.pi em{position:absolute;left:6px;bottom:6px;font-style:normal;font-size:.75rem;font-weight:600;background:var(--sun);color:var(--on-sun);padding:0 8px;border-radius:999px}
+.cpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,112px),1fr));gap:8px}
+.rad label{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;border:2px solid var(--line);cursor:pointer;background:var(--bg);text-align:center;font-size:.82rem;font-weight:600;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.rad label svg{width:24px;height:24px;color:var(--c)}
+.rad input:checked+label{border-color:var(--c,var(--brand));background:var(--surface-2);background:color-mix(in srgb,var(--c,var(--brand)) 14%,var(--bg))}
+.colors{display:flex;flex-wrap:wrap;gap:8px}
+.colors .rad label{flex-direction:row;padding:7px 14px 7px 10px;gap:8px;font-weight:500;font-size:.88rem}
+.colors .rad input:checked+label{border-color:var(--brand);background:var(--surface-2)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--muted)}
+.check input{width:20px;height:20px;margin-top:3px;flex:none}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:4px}
+.nav .r{display:flex;gap:10px;margin-left:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:100;max-width:min(92vw,460px);box-shadow:var(--shadow);font-size:.95rem}
+.toast[hidden]{display:none}
+/* help, points, review */
+.pts{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;background:var(--sun);color:var(--on-sun);border:0;font-weight:700;cursor:pointer;font-size:.95rem}
+.pts svg{width:20px;height:20px;fill:currentColor}
+.hbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;font-size:.92rem}
+.hbtn svg{width:18px;height:18px}
+@media (max-width:560px){.hbtn .lbl{display:none}.hbtn{padding:0 11px}.top .btn.sm{padding:0 12px}.pts .lbl{display:none}}
+.fab{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 16px;border-radius:999px;border:0;background:var(--brand);color:var(--on-brand);font-weight:700;cursor:pointer;box-shadow:0 12px 28px -10px rgba(10,20,80,.6)}
+.fab svg{width:22px;height:22px}
+.acc{display:grid;gap:10px;margin-top:16px}
+.acc details{background:var(--surface-2);border-radius:16px;padding:0 16px}
+.acc summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font:600 1rem var(--font-display);list-style:none;gap:10px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"+";margin-left:auto;font-size:1.4rem;color:var(--muted)}
+.acc details[open] summary::after{content:"–"}
+.acc .body{padding:0 0 16px;color:var(--muted);font-size:.95rem;display:grid;gap:10px}
+.acc ol,.acc ul{margin:0;padding-left:1.3em;display:grid;gap:4px}
+.bal{background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;border-radius:20px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:14px}
+.bal small{color:var(--hero-mute);display:block}
+.bal b{font:700 2.8rem/1 var(--font-display);color:var(--sun);font-variant-numeric:tabular-nums}
+.bal .how{max-width:32ch;font-size:.9rem;color:var(--hero-mute)}
+.sheet h3.sh{font-size:1.05rem;margin:22px 0 10px}
+.rws{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rw{background:var(--surface-2);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rw .tx{display:grid;gap:2px;min-width:0;flex:1 1 200px}
+.rw .tx span{color:var(--muted);font-size:.88rem}
+.rw .act{display:flex;gap:10px;align-items:center}
+.cost{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.code{font:700 1.05rem var(--font-display);letter-spacing:.06em;user-select:all;color:var(--ink)}
+.tagx{font-size:.75rem;font-weight:600;padding:1px 9px;border-radius:999px;background:var(--surface);color:var(--muted)}
+.retbox{background:var(--surface-2);border-radius:16px;padding:14px 16px;margin-top:16px;display:grid;gap:10px}
+.retbox h3{font-size:1rem}
+.opts{display:grid;gap:8px;max-height:220px;overflow:auto}
+.opts label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:var(--surface);cursor:pointer;font-size:.92rem}
+.opts input{margin-top:4px;flex:none}
+.opts small{color:var(--muted);display:block}
+.stars{display:flex;gap:4px}
+.star{width:48px;height:48px;border-radius:12px;border:0;background:transparent;cursor:pointer;color:var(--line);display:grid;place-items:center;padding:0}
+.star svg{width:34px;height:34px}
+.star.on{color:var(--star)}
+.star.on svg{fill:currentColor}
+.topics{display:flex;flex-wrap:wrap;gap:8px}
+.topics label{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);cursor:pointer;font-size:.9rem;background:var(--bg);font-weight:500}
+.topics input{position:absolute;opacity:0;pointer-events:none}
+.topics input:checked+label{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.topics input:focus-visible+label{outline:3px solid var(--brand);outline-offset:2px}
+.review{padding-block:44px 8px}
+.rv{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;background:var(--surface);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+@media (max-width:700px){.rv{grid-template-columns:1fr}}
+.avg{display:flex;align-items:center;gap:16px}
+.avg b{font:700 3.2rem/1 var(--font-display);font-variant-numeric:tabular-nums}
+.stars-s{display:inline-flex;color:var(--star)}
+.stars-s svg{width:20px;height:20px}
+.stars-s .on svg{fill:currentColor}
+.dist{display:grid;gap:6px}
+.dist div{display:grid;grid-template-columns:52px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:.85rem;color:var(--muted);white-space:nowrap}
+.dist i{display:block;height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.dist u{display:block;height:100%;background:var(--star);border-radius:999px;text-decoration:none}
+.cmts{display:grid;gap:10px;margin-top:16px}
+.cmt{background:var(--surface-2);border-radius:14px;padding:10px 14px;font-size:.92rem;display:grid;gap:4px;overflow-wrap:anywhere}
+.cmt small{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+.admin-award-form{display:grid;gap:9px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2)}
+.admin-award-form .fld{margin:0}.admin-award-form input,.admin-award-form select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:11px;padding:8px 11px;background:var(--surface);color:var(--ink)}
+.admin-award-form .actions{margin:2px 0 0}
+
+/* v4 header refresh + in-page admin */
+.top .wrap{display:grid;grid-template-columns:auto minmax(280px,1fr);gap:12px 22px;align-items:center;padding-block:13px}
+.top .brand{margin:0;min-width:190px}
+.top .quick-search{order:initial;margin:0;max-width:none;display:grid;grid-template-columns:minmax(120px,1fr) minmax(130px,170px) auto;gap:8px}
+.top .quick-search input{height:46px;border-radius:14px;background:var(--bg)}
+.top .quick-search select{height:46px;min-width:0;border:1.5px solid var(--line);border-radius:14px;padding:0 10px;background:var(--surface);color:var(--ink)}
+.top .quick-search button{height:46px;padding:0 20px;border-radius:14px;box-shadow:0 5px 14px rgba(36,71,214,.18)}
+.top-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.top .status{margin-right:auto}
+.admin-entry{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;border:1.5px solid #d8b96a;border-radius:13px;background:linear-gradient(135deg,#fff8df,#f6e5b5);color:#5d4210;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(100,72,14,.08)}
+.admin-entry:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(100,72,14,.15)}
+.admin-shield{width:22px;height:22px;border-radius:7px;background:#6d5018;color:#fff;display:grid;place-items:center;font-size:13px}
+.admin-panel{display:grid;gap:14px}
+.admin-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.admin-metric{background:var(--surface-2);padding:12px;border-radius:14px}
+.admin-metric b{display:block;font:700 1.5rem var(--font-display)}
+.admin-metric small{color:var(--muted)}
+.admin-list{display:grid;gap:8px}
+.admin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.admin-row .info{min-width:0;display:grid;gap:3px}
+.admin-row .info b{overflow-wrap:anywhere}
+.admin-row .info small{color:var(--muted)}
+.admin-row .actions{margin:0;flex:none}
+.admin-section-title{font:600 1.05rem var(--font-display);margin:8px 0 0}
+.admin-lock-note{font-size:.82rem;color:var(--muted);margin-top:8px}
+@media(max-width:760px){
+ .top .wrap{grid-template-columns:1fr;gap:9px;padding-block:9px}
+ .top .brand{min-width:0}
+ .top .quick-search{grid-template-columns:minmax(0,1fr) minmax(112px,135px) auto;width:100%}
+ .top-actions{grid-column:1;justify-content:flex-start;gap:7px}
+ .top .status{display:none}
+ .top .account-btn{margin-left:0}
+ .top .btn.lost,.top .btn.found{font-size:.78rem;min-height:36px;padding:0 10px}
+ .admin-entry{margin-left:auto;min-height:36px}
+}
+@media(max-width:420px){
+ .top .quick-search{grid-template-columns:minmax(0,1fr) 112px 62px;gap:5px}
+ .top .quick-search button{padding:0 9px}
+ .top .quick-search input{padding-left:34px;font-size:.88rem}
+ .top .quick-search select{font-size:.82rem;padding:0 5px}
+ .top-actions{gap:5px}
+ .top .pts{min-height:36px}
+ .admin-entry{padding:0 9px}
+}
+
+</style>
+
+<div class="auth-cover" id="authCover">
+  <section class="auth-card" aria-labelledby="authTitle">
+    <div class="auth-logo">⌕</div><p style="margin-top:14px;font-weight:700;color:#2447d6">LOST &amp; FOUND COMMUNITY</p>
+    <h2 id="authTitle">ยินดีต้อนรับกลับมา</h2><p>เข้าสู่ระบบเพื่อแจ้งของหาย ติดต่อผู้พบ และสะสมฉายาผู้ช่วยเหลือ</p>
+    <button class="auth-action auth-google" id="googleLogin" type="button"><span style="font-weight:800;color:#4285f4">G</span> ดำเนินการต่อด้วย Google</button>
+    <div style="text-align:center;margin:14px 0;color:#94a0b8;font-size:.8rem">หรือเข้าสู่ระบบด้วยอีเมล</div>
+    <form id="emailLogin" style="display:grid;gap:8px;margin:0"><label style="font-size:.85rem;font-weight:600">ชื่อที่ใช้แสดง<input id="authName" required maxlength="40" placeholder="ชื่อเล่นหรือชื่อสมาชิก"></label><label style="font-size:.85rem;font-weight:600">อีเมล<input id="authEmail" type="email" required placeholder="name@example.com"></label><button class="auth-action" type="submit">เข้าสู่ระบบทดลอง</button></form>
+    <p class="auth-note">โหมดทดลอง: บัญชีอีเมลในหน้านี้เป็นโปรไฟล์บนอุปกรณ์นี้ ยังไม่ใช่การยืนยันตัวตนจริง โปรดตั้งค่า Firebase Authentication ก่อนเปิดใช้งานกับสมาชิกจริง</p>
+  </section>
+</div>
+<div id="app">
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top" aria-label="Lost &amp; Found ของหายได้คืน">
+    <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></span>
+    <span>Lost &amp; Found<small>ของหายได้คืน</small></span>
+  </a>
+  <form class="quick-search" id="topSearch" role="search"><div class="qwrap"><label class="sr" for="topQ">ค้นหาประกาศ</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="topQ" type="search" placeholder="ค้นหาสิ่งของ สถานที่ หรือคำสำคัญ…"></div><select id="topCat" aria-label="เลือกหมวดหมู่"><option value="all">ทุกหมวดหมู่</option></select><button type="submit">ค้นหา</button></form>
+  <div class="top-actions">
+    <span class="status" id="status" role="status"><i></i><span>กำลังเชื่อมต่อ…</span></span>
+    <button class="account-btn" id="accountButton" type="button">เข้าสู่ระบบ</button>
+    <button class="hbtn" type="button" data-help aria-label="ช่วยเหลือ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17v.5"/></svg><span class="lbl">ช่วยเหลือ</span></button>
+    <button class="pts" type="button" data-wallet aria-label="คะแนนและฉายาของฉัน"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9L12 3.5z"/></svg><span id="ptsN">0</span><span class="lbl">คะแนน</span></button>
+    <button class="btn lost sm" data-post="lost" type="button">แจ้งของหาย</button>
+    <button class="btn found sm" data-post="found" type="button">แจ้งพบของ</button>
+    <button class="admin-entry" id="adminEntry" type="button"><span class="admin-shield">♙</span><span>Admin</span></button>
+  </div>
+</div></header>
+
+<div class="hero-band"><div class="wrap">
+  <section class="hero" aria-labelledby="h1">
+    <div>
+      <p class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>แจ้งของหาย และของที่เก็บได้ ในที่เดียว</p>
+      <h1 id="h1">ของหายได้คืน<em>เพราะมีคนช่วยกัน</em></h1>
+      <p class="lead">ถ่ายรูปของที่เก็บได้ หรือประกาศตามหาของที่ทำหาย ระบบช่วยจับคู่รายการที่น่าจะตรงกัน เพื่อให้ของกลับถึงมือเจ้าของเร็วที่สุด</p>
+      <form class="search" id="searchForm" role="search">
+        <div class="field">
+          <label class="sr" for="q">ค้นหาสิ่งของ</label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="ค้นหา เช่น กุญแจ สีดำ อาคาร 3" autocomplete="off">
+        </div>
+        <button class="btn sun" type="submit">ค้นหา</button>
+      </form>
+      <div class="cta">
+        <button class="btn lost" data-post="lost" type="button">ฉันทำของหาย</button>
+        <button class="btn found" data-post="found" type="button">ฉันเก็บของได้</button>
+      </div>
+    </div>
+    <aside class="tags" aria-label="สถิติ">
+      <div class="tg tl"><span class="n" id="sLost">0</span><span class="t">ของหาย<br>รอตามหา</span></div>
+      <div class="tg tf"><span class="n" id="sFound">0</span><span class="t">พบของ<br>รอเจ้าของ</span></div>
+      <div class="tg td"><span class="n" id="sDone">0</span><span class="t">ส่งคืน<br>เจ้าของแล้ว</span></div>
+      <p class="tnote" id="sNote"></p>
+    </aside>
+  </section>
+</div></div>
+
+<main id="top" class="wrap">
+  <section class="cats-sec" aria-labelledby="ch">
+    <div class="sec-h"><h2 id="ch">ค้นหาตามหมวดหมู่</h2><p>แตะหมวดหมู่เพื่อกรองรายการ</p></div>
+    <div class="cgrid" id="cgrid"></div>
+  </section>
+
+  <section aria-label="รายการประกาศ">
+    <div class="bar">
+      <div class="tabs" id="tabs" role="group" aria-label="กรองตามประเภท"></div>
+      <div class="selects">
+        <button class="btn line sm" id="clearBtn" type="button" data-clear hidden>ล้างตัวกรอง</button>
+        <label class="sr" for="fsort">เรียงลำดับ</label>
+        <select id="fsort"><option value="new">ใหม่สุดก่อน</option><option value="old">เก่าสุดก่อน</option></select>
+      </div>
+    </div>
+    
+    <p class="result-line" id="resultLine" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="review" aria-labelledby="rh">
+    <div class="sec-h"><h2 id="rh">คะแนนและความคิดเห็นจากผู้ใช้</h2><button class="btn brand sm" type="button" data-feedback>ให้คะแนน / แนะนำการปรับปรุง</button></div>
+    <div id="revBody"></div>
+  </section>
+  <footer>โครงงานคอมพิวเตอร์ · Lost &amp; Found : ของหายได้คืน · ข้อมูลติดต่อจะแสดงเฉพาะตามสิทธิ์การเข้าถึง · รุ่นทดลองสำหรับกลุ่มสมาชิก · <button class="btn line sm" type="button" data-analytics-settings>ตั้งค่าความเป็นส่วนตัวและสถิติ</button></footer>
+</main>
+<button class="fab" type="button" data-help><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17v.5"/></svg>ช่วยเหลือ</button>
+</div>
+
+<div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle" tabindex="-1"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+// ใส่ Firebase Web App config จาก Firebase Console > Project settings > Your apps
+// เปิด Authentication > Sign-in method > Google และเพิ่มโดเมนเว็บไซต์ใน Authorized domains
+window.LF_FIREBASE_CONFIG = window.LF_FIREBASE_CONFIG || {apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT_ID",appId:"YOUR_APP_ID"};
+</script>
+<script>
+(()=>{
+"use strict";
+const IC={
+  bag:'<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+  key:'<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M17 12v3M20 12v2"/>',
+  doc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  watch:'<circle cx="12" cy="13" r="6"/><path d="M12 10v3l2 1M9.5 3.5h5M9.5 22.5h5"/>',
+  shirt:'<path d="M8 3L3 7l3 3 2-1v12h8V9l2 1 3-3-5-4a4 4 0 0 1-8 0z"/>',
+  book:'<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2V5z"/><path d="M19 18v3H6"/>',
+  paw:'<circle cx="7" cy="10" r="1.8"/><circle cx="11" cy="6.5" r="1.8"/><circle cx="16" cy="7" r="1.8"/><circle cx="19" cy="12" r="1.8"/><path d="M8 18c0-3 3-5 5-5s5 2 4 5c-.7 2-3 1.5-4.5 1.5S8 20 8 18z"/>',
+  box:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  pin:'<path d="M12 21s7-5.6 7-11a7 7 0 0 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  cam:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  left:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  right:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+  trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17v.5"/>',
+  star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9L12 3.5z"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'
+};
+const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const CATS=[
+ {id:'bag',name:'กระเป๋า / กระเป๋าสตางค์',s:'กระเป๋า',ic:'bag',c:'#E07B2D'},
+ {id:'phone',name:'โทรศัพท์ / อุปกรณ์อิเล็กทรอนิกส์',s:'โทรศัพท์ / อุปกรณ์',ic:'phone',c:'#3A6BF0'},
+ {id:'key',name:'กุญแจ',s:'กุญแจ',ic:'key',c:'#B8860B'},
+ {id:'doc',name:'เอกสาร / บัตร',s:'เอกสาร / บัตร',ic:'doc',c:'#7C5CE0'},
+ {id:'watch',name:'นาฬิกา / เครื่องประดับ',s:'นาฬิกา / เครื่องประดับ',ic:'watch',c:'#D6458A'},
+ {id:'shirt',name:'เสื้อผ้า / ของใช้ส่วนตัว',s:'เสื้อผ้า / ของใช้',ic:'shirt',c:'#1A9E8C'},
+ {id:'book',name:'ของใช้การเรียน / หนังสือ',s:'การเรียน / หนังสือ',ic:'book',c:'#2E8B3E'},
+ {id:'pet',name:'สัตว์เลี้ยง',s:'สัตว์เลี้ยง',ic:'paw',c:'#C45A3C'},
+ {id:'other',name:'อื่น ๆ',s:'อื่น ๆ',ic:'box',c:'#5E6E8C'}];
+const COLORS=[
+ {id:'black',n:'ดำ',h:'#1b1b1f'},{id:'white',n:'ขาว',h:'#f7f7f7'},{id:'gray',n:'เทา',h:'#9aa0a6'},{id:'red',n:'แดง',h:'#e53935'},
+ {id:'orange',n:'ส้ม',h:'#fb8c00'},{id:'yellow',n:'เหลือง',h:'#fdd835'},{id:'green',n:'เขียว',h:'#43a047'},{id:'blue',n:'น้ำเงิน/ฟ้า',h:'#1e88e5'},
+ {id:'purple',n:'ม่วง',h:'#8e24aa'},{id:'pink',n:'ชมพู',h:'#ec407a'},{id:'brown',n:'น้ำตาล',h:'#8d6e63'},{id:'multi',n:'หลายสี',h:'conic-gradient(#e53935,#fdd835,#43a047,#1e88e5,#e53935)'}];
+const cat=id=>CATS.find(c=>c.id===id)||CATS[CATS.length-1];
+const col=id=>COLORS.find(c=>c.id===id);
+const dot=id=>{const c=col(id);return c?`<i class="dot" style="background:${c.h}"></i>`:''};
+const catLabel=(it,full)=>it.cat==='other'&&it.catOther?`อื่น ๆ: ${it.catOther}`:(full?cat(it.cat).name:cat(it.cat).s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const isoDay=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>isoDay(new Date());
+const dayOff=n=>{const d=new Date();d.setDate(d.getDate()-n);return isoDay(d)};
+const fmtDate=iso=>{try{return new Date(iso+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})}catch(e){return iso}};
+const ago=iso=>{const n=Math.round((new Date(today()+'T00:00:00')-new Date(iso+'T00:00:00'))/864e5);return n<=0?'วันนี้':n===1?'เมื่อวาน':n<31?n+' วันที่แล้ว':fmtDate(iso)};
+const TYPE={lost:'ของหาย',found:'พบของ'};
+const isImg=s=>typeof s==='string'&&s.startsWith('data:image/');
+
+/* ---------- state ---------- */
+const S={items:[],mode:'pending',ready:false,uid:null,admin:false,sample:false,rewards:[],reds:[],fb:[],reviews:[],analytics:[],rwReady:false};
+const F={tab:'all',cat:'all',q:'',sort:'new'};
+let dbc=null,booted;
+const LS='lostfound-items-v2';
+const lsLoad=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return []}};
+const lsSave=()=>localStorage.setItem(LS,JSON.stringify(S.items));
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const COLS={rewards:{k:'lostfound-rw-v1',s:'rewards'},redemptions:{k:'lostfound-red-v1',s:'reds'},feedback:{k:'lostfound-fb-v1',s:'fb'},reviews:{k:'lostfound-reviews-v1',s:'reviews'},analytics:{k:'lf-anon-analytics-v1',s:'analytics'}};
+const ANALYTICS_CONSENT='lf-analytics-consent-v1';
+let analyticsEnabled=localStorage.getItem(ANALYTICS_CONSENT)==='yes';
+const safeEventMeta=m=>{const o={};['category','source','postType','rating','topic'].forEach(k=>{if(m&&m[k]!==undefined)o[k]=String(m[k]).slice(0,40)});return o};
+async function track(type,meta={}){if(!analyticsEnabled)return;const ev={id:newId(),type:String(type).slice(0,40),at:Date.now(),...safeEventMeta(meta)};S.analytics.unshift(ev);S.analytics=S.analytics.filter(x=>x.at>Date.now()-90*864e5).slice(0,2000);if(S.mode==='shared'&&dbc){try{await dbc.collection('analytics').doc(ev.id).set(ev)}catch(e){console.warn('analytics sync unavailable')}}else{lsSet(COLS.analytics.k,S.analytics)}}
+const me=()=>S.uid||'local';
+const isAdmin=()=>S.admin===true;
+const earned=()=>S.reviews.filter(r=>((r.finderId===me()&&r.verified===true)||(r.ownerId===me()&&r.ownerAward===true)||(r.finderId===me()&&r.adminAward===true))).length;
+const spent=()=>0;
+const balance=()=>earned();
+const rank=points=>points>=10?'Conqueror':points>=5?'Platinum':points>=3?'Gold':points>=1?'Silver':'Newcomer';
+const rankNext=points=>points>=10?'คุณอยู่ระดับสูงสุดแล้ว':points>=5?`อีก ${10-points} คะแนนสู่ Conqueror`:points>=3?`อีก ${5-points} คะแนนสู่ Platinum`:points>=1?`อีก ${3-points} คะแนนสู่ Gold`:`รับคะแนนแรกเพื่อปลดล็อก Silver`;
+const DEF_RW=[{id:'d1',title:'คูปองเครื่องดื่ม 1 แก้ว',desc:'แลกได้ที่ร้านค้าที่ร่วมรายการ',cost:3,sample:true},{id:'d2',title:'ส่วนลดค่าถ่ายเอกสาร 10 แผ่น',desc:'แสดงรหัสคูปองต่อเจ้าหน้าที่',cost:2,sample:true},{id:'d3',title:'เกียรติบัตรจิตอาสาช่วยเหลือผู้อื่น',desc:'รับได้ที่ห้องธุรการ',cost:5,sample:true},{id:'d4',title:'พวงกุญแจ Lost & Found',desc:'ของที่ระลึกสำหรับผู้ช่วยเหลือ',cost:4,sample:true}];
+const rewards=()=>S.rewards.length?S.rewards.filter(r=>r.active!==false).slice().sort((a,b)=>a.cost-b.cost):(S.rwReady?DEF_RW:[]);
+async function saveDoc(col,o){
+  const c=COLS[col],a=S[c.s],i=a.findIndex(x=>x.id===o.id);
+  if(S.mode==='shared'){await dbc.collection(col).doc(o.id).set(o)}
+  i<0?a.unshift(o):a[i]=o;
+  if(S.mode!=='shared'&&!lsSet(c.k,a))throw {code:'quota_exceeded'};
+  render();
+}
+async function delDoc(col,id){
+  const c=COLS[col];
+  if(S.mode==='shared'){await dbc.collection(col).doc(id).delete()}
+  S[c.s]=S[c.s].filter(x=>x.id!==id);
+  if(S.mode!=='shared')lsSet(c.k,S[c.s]);
+  render();
+}
+
+const isDemoItem=it=>!!(it&&(it.sample===true||/^s[1-6]$/.test(String(it.id||''))));
+const all=()=>S.items;
+
+/* ---------- matching ---------- */
+const bg=s=>{s=String(s||'').toLowerCase().replace(/\s+/g,'');const a=new Set();for(let i=0;i<s.length-1;i++)a.add(s.slice(i,i+2));return a};
+const dice=(a,b)=>{if(!a.size||!b.size)return 0;let n=0;a.forEach(x=>{if(b.has(x))n++});return 2*n/(a.size+b.size)};
+const score=(a,b)=>(a.cat===b.cat?2:0)+dice(bg(a.title),bg(b.title))*4+dice(bg(a.place),bg(b.place))*2+(a.color&&a.color===b.color&&a.color!=='multi'?1:0)+dice(bg(a.brand),bg(b.brand))*1.5;
+const matches=it=>all().filter(o=>o.type!==it.type&&o.status!=='returned'&&o.id!==it.id).map(o=>({o,s:score(it,o)})).filter(x=>x.s>=3).sort((a,b)=>b.s-a.s).slice(0,3);
+
+/* ---------- storage ---------- */
+const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const canManage=it=>!it.sample&&(S.admin===true||(S.uid&&it.authorId===S.uid));
+async function put(it,photos){
+  const existed=S.items.some(x=>x.id===it.id);
+  if(S.mode==='shared'){
+    if(photos&&photos.length){
+      try{await dbc.doc('photos/'+it.id).set({list:photos})}catch(e){throw {code:'photo_failed',inner:e}}
+      it.hasPhotos=true;
+    }
+    await dbc.collection('items').doc(it.id).set(it);track(existed?'item_updated':'item_created',{postType:it.type});return;
+  }
+  const prev=S.items.slice();
+  if(photos)it.photos=photos;
+  const i=S.items.findIndex(x=>x.id===it.id);i<0?S.items.unshift(it):S.items[i]=it;
+  try{lsSave()}catch(e){S.items=prev;throw {code:'quota_exceeded'}}
+  render();track(existed?'item_updated':'item_created',{postType:it.type});
+}
+async function del(id){
+  if(S.mode==='shared'){await dbc.collection('items').doc(id).delete();try{await dbc.doc('photos/'+id).delete()}catch(e){}return}
+  S.items=S.items.filter(x=>x.id!==id);try{lsSave()}catch(e){}render();
+}
+function setStatus(txt,ok){const e=$('status');e.className='status'+(ok?' ok':'');e.lastElementChild.textContent=txt}
+async function boot(){
+  try{const u=await (window.claude?.use?.('user'));if(u){S.uid=await u.id();S.admin=await u.canEdit()}}catch(e){}
+  try{dbc=await (window.claude?.use?.('db'))||null}catch(e){dbc=null}
+  if(dbc){
+    S.mode='shared';
+    const t=setTimeout(()=>{if(!S.ready)setStatus('เชื่อมต่อช้า กำลังรอข้อมูล…',false)},10000);
+    dbc.collection('items').onSnapshot(snap=>{
+      const docs=snap.docs.map(d=>({id:d.id,...d.data()}));
+      docs.filter(isDemoItem).forEach(d=>dbc.collection('items').doc(d.id).delete().catch(()=>{}));
+      S.items=docs.filter(d=>!isDemoItem(d));
+      if(!snap.metadata.fromCache){clearTimeout(t);setStatus('ออนไลน์ · ใช้ร่วมกับผู้ใช้อื่น',true)}
+      S.ready=true;render();
+    },e=>{clearTimeout(t);setStatus('เชื่อมต่อฐานข้อมูลไม่ได้',false);S.ready=true;render()});
+    setStatus('กำลังโหลดข้อมูล…',false);
+    for(const [col,key] of [['rewards','rewards'],['redemptions','reds'],['feedback','fb'],['reviews','reviews'],['analytics','analytics']]){
+      dbc.collection(col).onSnapshot(snap=>{S[key]=snap.docs.map(d=>({id:d.id,...d.data()}));if(key==='rewards')S.rwReady=true;render()},()=>{});
+    }
+  }else{
+    S.mode='local';const loaded=lsLoad();S.items=loaded.filter(x=>!isDemoItem(x));if(S.items.length!==loaded.length)lsSave();S.ready=true;S.rewards=lsGet(COLS.rewards.k);S.reds=lsGet(COLS.redemptions.k);S.fb=lsGet(COLS.feedback.k);S.reviews=lsGet(COLS.reviews.k);S.analytics=lsGet(COLS.analytics.k).filter(x=>x.at>Date.now()-90*864e5);S.rwReady=true;
+    setStatus('บันทึกในเบราว์เซอร์นี้เท่านั้น',false);render();
+  }
+}
+
+/* ---------- list ---------- */
+function visible(){
+  const q=F.q.trim().toLowerCase();
+  const a=all().filter(it=>{
+    if(F.tab==='returned'){if(it.status!=='returned')return false}
+    else{if(it.status==='returned')return false;if(F.tab!=='all'&&it.type!==F.tab)return false}
+    if(F.cat!=='all'&&it.cat!==F.cat)return false;
+    if(q&&!(`${it.title} ${it.place} ${it.desc||''} ${it.brand||''} ${it.keptAt||''} ${col(it.color)?.n||''} ${cat(it.cat).name} ${it.catOther||''}`.toLowerCase().includes(q)))return false;
+    return true});
+  const key=it=>it.createdAt||new Date(it.date+'T00:00:00').getTime();
+  a.sort((x,y)=>F.sort==='new'?(y.date.localeCompare(x.date)||key(y)-key(x)):(x.date.localeCompare(y.date)||key(x)-key(y)));
+  return a;
+}
+const phHTML=c=>`<div class="ph" style="--c:${c.c}">${svg(c.ic)}</div>`;
+function cardHTML(it){
+  const c=cat(it.cat),done=it.status==='returned';
+  const img=isImg(it.thumb)?`<img src="${esc(it.thumb)}" alt="" loading="lazy" decoding="async">`:phHTML(c);
+  const n=it.photoCount||0;
+  return `<article class="card${done?' returned':''}">
+   <div class="thumb">${img}<span class="badge ${done?'returned':it.type}">${done?'รับคืนแล้ว':TYPE[it.type]}</span>${n>1?`<span class="pc">${svg('cam')}${n}</span>`:''}</div>
+   <div class="card-body">
+    <h3><button type="button" data-open="${esc(it.id)}">${esc(it.title)}</button></h3>
+    <div class="meta"><span>${svg('pin')}<span>${esc(it.place)}</span></span><span>${svg('cal')}<span>${esc(fmtDate(it.date))} · ${esc(ago(it.date))}</span></span></div>
+    <div class="chips"><span class="chip">${esc(catLabel(it))}</span>${it.color&&col(it.color)?`<span class="chip">${dot(it.color)}${esc(col(it.color).n)}</span>`:''}</div>
+   </div></article>`;
+}
+function render(){
+  if($('topCat')&&$('topCat').options.length)$('topCat').value=F.cat;
+  const list=all(),open=list.filter(i=>i.status!=='returned');
+  const cnt={all:open.length,lost:open.filter(i=>i.type==='lost').length,found:open.filter(i=>i.type==='found').length,returned:list.filter(i=>i.status==='returned').length};
+  $('sLost').textContent=cnt.lost;$('sFound').textContent=cnt.found;$('sDone').textContent=cnt.returned;
+  $('sNote').textContent='';
+  $('ptsN').textContent=balance();renderReview();
+  $('tabs').innerHTML=[['all','ทั้งหมด'],['lost','ของหาย'],['found','พบของ'],['returned','คืนแล้ว']].map(([k,n])=>`<button class="tab" type="button" data-tab="${k}" aria-pressed="${F.tab===k}">${n}<b>${cnt[k]}</b></button>`).join('');
+  $('cgrid').innerHTML=`<button class="ctile" type="button" data-cat="all" style="--c:var(--brand)" aria-pressed="${F.cat==='all'}"><span class="ci">${svg('grid')}</span><b>ทั้งหมด</b><small>${open.length} รายการ</small></button>`+CATS.map(c=>{const n=open.filter(i=>i.cat===c.id).length;return `<button class="ctile" type="button" data-cat="${c.id}" style="--c:${c.c}" aria-pressed="${F.cat===c.id}"><span class="ci">${svg(c.ic)}</span><b>${esc(c.s)}</b><small>${n} รายการ</small></button>`}).join('');
+  $('clearBtn').hidden=!(F.cat!=='all'||F.q||F.tab!=='all');
+  const g=$('grid');
+  if(!S.ready){g.innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';$('resultLine').textContent='';return}
+  const v=visible();
+  $('resultLine').textContent=v.length?`พบ ${v.length} รายการ`:'';
+  g.innerHTML=v.length?v.map(cardHTML).join(''):`<div class="empty" style="grid-column:1/-1"><p><b>ไม่พบรายการที่ตรงกับเงื่อนไข</b></p><p>ลองเปลี่ยนคำค้นหา หรือประกาศเพื่อให้คนอื่นช่วยตามหา</p><div class="actions"><button class="btn lost sm" data-post="lost" type="button">แจ้งของหาย</button><button class="btn found sm" data-post="found" type="button">แจ้งพบของ</button></div></div>`;
+}
+
+/* ---------- modal ---------- */
+let lastFocus=null,curDetail=null,GL=[],GI=0;
+function openSheet(html){
+  if($('scrim').hidden)lastFocus=document.activeElement;
+  $('sheet').innerHTML=html;$('scrim').hidden=false;$('app').inert=true;$('sheet').scrollTop=0;$('sheet').focus();
+}
+function closeSheet(){
+  curDetail=null;$('scrim').hidden=true;$('app').inert=false;$('sheet').innerHTML='';
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+const xBtn=`<button class="x" type="button" data-close aria-label="ปิด">${svg('x')}</button>`;
+function setGallery(list,idx,it){
+  GL=list;GI=idx||0;
+  const m=$('gmain'),t=$('gth');if(!m)return;
+  m.innerHTML=list.length?`<img src="${esc(list[GI])}" alt="รูปที่ ${GI+1} ของ ${esc(it.title)}">`:phHTML(cat(it.cat));
+  t.innerHTML=list.length>1?list.map((s,i)=>`<button type="button" data-g="${i}" aria-label="ดูรูปที่ ${i+1}" aria-current="${i===GI}"><img src="${esc(s)}" alt=""></button>`).join(''):'';
+}
+function openDetail(id){
+  const it=all().find(i=>i.id===id);if(!it)return;
+  curDetail=id;
+  const c=cat(it.cat),done=it.status==='returned',m=done?[]:matches(it),mine=canManage(it);
+  openSheet(`${xBtn}
+   <span class="badge ${done?'returned':it.type}">${done?'รับคืนแล้ว':TYPE[it.type]}</span>
+   <h2 id="mTitle" style="margin-top:8px">${esc(it.title)}</h2>
+   <div class="gal"><div class="gmain" id="gmain"></div><div class="gth" id="gth"></div></div>
+   <dl class="facts">
+     <div><dt>หมวดหมู่</dt><dd>${esc(catLabel(it,true))}</dd></div>
+     ${it.color&&col(it.color)?`<div><dt>สี</dt><dd>${dot(it.color)}${esc(col(it.color).n)}</dd></div>`:''}
+     ${it.brand?`<div><dt>ยี่ห้อ / รุ่น</dt><dd>${esc(it.brand)}</dd></div>`:''}
+     <div><dt>${it.type==='lost'?'สถานที่ที่หาย':'สถานที่ที่พบ'}</dt><dd>${esc(it.place)}</dd></div>
+     <div><dt>วันที่</dt><dd>${esc(fmtDate(it.date))} (${esc(ago(it.date))})</dd></div>
+     ${it.keptAt?`<div><dt>ของอยู่ที่</dt><dd>${esc(it.keptAt)}</dd></div>`:''}
+     ${it.desc?`<div><dt>รายละเอียด</dt><dd>${esc(it.desc)}</dd></div>`:''}
+   </dl>
+   ${done?`<p class="tip">สถานะ: รับคืนแล้ว${it.returnedTo?` · ผู้รับ: ${esc(it.returnedTo)}`:''}${it.type==='found'?' · รอเจ้าของยืนยันและรีวิวเพื่อรับ Point':''}</p>`:`
+   <div id="contactBox"><button class="btn brand" type="button" data-reveal="${esc(it.id)}">ดูข้อมูลติดต่อ</button></div>
+   <p class="tip">ก่อนส่งมอบ ควรให้ผู้ติดต่ออธิบายลักษณะเฉพาะของสิ่งของที่ไม่ได้ลงไว้ในประกาศ และนัดพบในที่สาธารณะ</p>`}
+   ${m.length?`<div class="match"><h3>รายการที่อาจตรงกัน</h3><ul>${m.map(x=>`<li><button type="button" data-open="${esc(x.o.id)}"><span>${esc(x.o.title)}<br><small>${esc(x.o.place)}</small></span><span class="badge ${x.o.type}">${TYPE[x.o.type]}</span></button></li>`).join('')}</ul></div>`:''}
+   ${mine?`<div id="retSlot"></div><div class="actions">${done?'':`<button class="btn found sm" type="button" data-retopen="${esc(it.id)}">ทำเครื่องหมายว่าคืนแล้ว</button>`}${done&&isAdmin()?`<button class="btn line sm" type="button" data-reopen="${esc(it.id)}">ยกเลิกสถานะคืนแล้ว</button>`:''}<button class="btn danger sm" type="button" data-del="${esc(it.id)}">ลบประกาศ</button></div>`:''}`);
+  const first=it.photos&&it.photos.length?it.photos:(isImg(it.thumb)?[it.thumb]:[]);
+  setGallery(first,0,it);
+  if(it.hasPhotos&&!it.photos&&dbc){
+    dbc.doc('photos/'+it.id).get().then(s=>{
+      const l=s.exists&&s.data().list;
+      if(curDetail===it.id&&Array.isArray(l)&&l.length)setGallery(l.filter(isImg),0,it);
+    }).catch(()=>{});
+  }
+}
+function reveal(id){
+  const it=all().find(i=>i.id===id);if(!it)return;
+  $('contactBox').innerHTML=`<div class="contact"><div><small>ผู้ติดต่อ</small><div>${esc(it.name)}</div></div><div><small>ช่องทางติดต่อ</small><div class="val" id="cval">${esc(it.contact)}</div></div><div><button class="btn line sm" type="button" data-copy>คัดลอกข้อมูลติดต่อ</button></div></div>`;
+}
+
+/* ---------- return flow, points, rewards ---------- */
+const myName=()=>{const m=S.items.filter(i=>i.authorId===me()&&i.name).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];return m?m.name:'ผู้ใช้'};
+function twoStep(btn,key,orig,fn){
+  if(!pending[key]){pending[key]=1;btn.textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{delete pending[key];if(btn.isConnected)btn.textContent=orig},4000);return}
+  delete pending[key];fn();
+}
+function retPanel(it){
+  if(it.type==='found'){
+    return `<div class="retbox"><h3>ยืนยันว่าส่งคืนเจ้าของแล้ว</h3>
+     <div class="fld"><label for="f-rto">ชื่อหรือช่องทางติดต่อของเจ้าของที่มารับ</label><input id="f-rto" type="text" maxlength="80" placeholder="เช่น สมหญิง / LINE: somying"><span class="err" id="e-rto"></span></div>
+     <p class="tip" style="margin:0">เมื่อเจ้าของยืนยันรับคืนและให้รีวิว ผู้พบจะได้รับ 1 Point และฉายาตามระดับ</p>
+     <div class="actions" style="margin:0"><button class="btn found sm" type="button" data-retok="${esc(it.id)}">ยืนยันและรับ 1 คะแนน</button><button class="btn line sm" type="button" data-retcancel>ยกเลิก</button></div></div>`;
+  }
+  const cands=S.items.filter(o=>o.type==='found'&&o.status!=='returned'&&o.authorId!==it.authorId).map(o=>({o,s:score(it,o)})).sort((a,b)=>b.s-a.s).slice(0,20);
+  return `<div class="retbox"><h3>ใครช่วยพบของให้คุณ?</h3>
+   <div class="opts" role="radiogroup" aria-label="ผู้พบของ">${cands.map(x=>`<label><input type="radio" name="finder" value="${esc(x.o.id)}"><span>${esc(x.o.title)}<small>${esc(x.o.place)} · ${esc(fmtDate(x.o.date))}</small></span></label>`).join('')}
+   <label><input type="radio" name="finder" value="" checked><span>ผู้พบไม่ได้ลงประกาศในเว็บไซต์นี้<small>จะไม่มีการให้คะแนน</small></span></label></div>
+   <p class="tip" style="margin:0">เมื่อยืนยันรับคืน คุณในฐานะเจ้าของจะได้รับ 1 Point ด้วย และสามารถให้ผู้พบ 1–5 ดาวเพื่อมอบ Point อีก 1 คะแนน</p>
+   <div class="actions" style="margin:0"><button class="btn found sm" type="button" data-retok="${esc(it.id)}">ยืนยันได้ของคืนแล้ว</button><button class="btn line sm" type="button" data-retcancel>ยกเลิก</button></div></div>`;
+}
+async function doReturn(id){
+  const it=S.items.find(i=>i.id===id);if(!it)return;
+  const now=Date.now();
+  try{
+    if(it.type==='found'){
+      const to=$('f-rto').value.trim();
+      if(!to){$('e-rto').textContent='กรุณากรอกชื่อหรือช่องทางติดต่อของเจ้าของ';$('f-rto').focus();return}
+      await put({...it,status:'returned',returnedAt:now,returnedTo:to});
+      closeSheet();track('return_marked',{postType:'found'});toast('บันทึกสถานะรับคืนแล้ว · รอเจ้าของยืนยันในประกาศของหายเพื่อให้รีวิว');
+    }else{
+      const fid=(document.querySelector('input[name=finder]:checked')||{}).value||'';
+      const f=fid&&S.items.find(i=>i.id===fid);
+      await put({...it,status:'returned',returnedAt:now,finderId:f?f.id:''});
+      // Owner receives one verified point at the moment they confirm the lost item was returned.
+      if(!S.reviews.some(r=>r.id==='owner_'+it.id)){await saveDoc('reviews',{id:'owner_'+it.id,ownerId:me(),itemId:it.id,ownerAward:true,verified:true,createdAt:now});}
+      if(f)await put({...f,status:'returned',returnedAt:now,returnedTo:it.name||'เจ้าของ'});
+      closeSheet();track('return_confirmed',{postType:'lost'});
+      if(f){openFinderReview(it,f);}
+      else toast('ยืนยันรับคืนแล้ว ขอบคุณที่ช่วยกัน');
+    }
+  }catch(e){toast('อัปเดตไม่สำเร็จ ลองใหม่อีกครั้ง')}
+}
+function openFinderReview(ownerPost,finderPost){
+  openSheet(`${xBtn}<h2 id="mTitle">ยืนยันการรับคืนและรีวิวผู้พบ</h2>
+    <p class="tip" style="margin:8px 0 4px">คุณยืนยันว่าได้รับ <b>${esc(ownerPost.title)}</b> คืนจาก <b>${esc(finderPost.name||'ผู้พบของ')}</b> แล้วใช่ไหม?</p>
+    <div class="fld"><label>ให้คะแนนประสบการณ์การช่วยเหลือ</label><div class="stars" id="finderStars" role="radiogroup" aria-label="คะแนนผู้พบ">${[1,2,3,4,5].map(i=>`<button class="star" type="button" data-fstar="${i}" aria-label="${i} ดาว">${svg('star')}</button>`).join('')}</div><span class="err" id="finderErr"></span></div>
+    <div class="fld"><label for="finderComment">ความคิดเห็น (ไม่บังคับ)</label><textarea id="finderComment" maxlength="300" placeholder="เช่น ติดต่อสุภาพ ส่งคืนครบถ้วน"></textarea></div>
+    <p class="tip" style="margin:0">เมื่อส่งรีวิว ผู้พบจะได้รับ 1 Point และระบบจะอัปเดตฉายาอัตโนมัติ คะแนนไม่สามารถแลกเป็นสิ่งของหรือรางวัลได้</p>
+    <div class="actions"><button class="btn brand" id="sendFinderReview" type="button" disabled>ส่งรีวิวและมอบ 1 Point</button></div>`);
+  let rating=0;
+  $('finderStars').addEventListener('click',e=>{const b=e.target.closest('[data-fstar]');if(!b)return;rating=Number(b.dataset.fstar);$('finderStars').querySelectorAll('.star').forEach(x=>x.classList.toggle('on',Number(x.dataset.fstar)<=rating));$('sendFinderReview').disabled=false;$('finderErr').textContent=''});
+  $('sendFinderReview').addEventListener('click',async()=>{
+    if(!rating){$('finderErr').textContent='กรุณาเลือกคะแนน';return}
+    const review={id:'rv_'+ownerPost.id+'_'+Date.now().toString(36),finderId:finderPost.authorId,ownerId:me(),itemId:ownerPost.id,finderItemId:finderPost.id,rating,comment:$('finderComment').value.trim(),verified:true,createdAt:Date.now()};
+    try{await saveDoc('reviews',review);track('finder_review_submitted',{rating});closeSheet();toast('ส่งรีวิวแล้ว ผู้พบได้รับ 1 Point');render()}catch(e){toast('ส่งรีวิวไม่สำเร็จ กรุณาลองอีกครั้ง')}
+  });
+}
+
+const couponHTML=r=>`<li class="rw"><div class="tx"><b>${esc(r.title)}${r.example?' <span class="tagx">ตัวอย่าง</span>':''}</b><span>${esc(fmtDate(isoDay(new Date(r.createdAt))))}</span><span class="code">${esc(r.code)}</span></div><div class="act"><span class="tagx">${r.used?'ใช้แล้ว':'พร้อมใช้'}</span></div></li>`;
+function adminHTML(){
+  const list=S.reds.slice().sort((a,b)=>b.createdAt-a.createdAt);
+  return `<h3 class="sh">สำหรับผู้ดูแลระบบ</h3>
+   <div class="actions" style="margin:0 0 12px"><button class="btn line sm" type="button" data-rwmgr>จัดการสิทธิประโยชน์</button></div>
+   <ul class="rws">${list.length?list.map(r=>`<li class="rw"><div class="tx"><b>${esc(r.title)}</b><span>${esc(r.name||'ผู้ใช้')} · <span class="code">${esc(r.code)}</span></span></div><div class="act">${r.used?'<span class="tagx">ใช้แล้ว</span>':`<button class="btn found sm" type="button" data-used="${esc(r.id)}">ทำเครื่องหมายใช้แล้ว</button>`}</div></li>`).join(''):'<li class="tip" style="margin:0">ยังไม่มีการแลกสิทธิ์</li>'}</ul>`;
+}
+function openWallet(){
+  const points=balance(),level=rank(points),reviews=S.reviews.filter(r=>r.finderId===me()&&r.verified&&!r.adminAward),avg=reviews.length?(reviews.reduce((a,r)=>a+r.rating,0)/reviews.length).toFixed(1):'—';
+  openSheet(`${xBtn}<h2 id="mTitle">คะแนนและฉายาของฉัน</h2>
+    <div class="bal"><div><small>Point สะสม</small><b>${points}</b></div><div class="how">ฉายาปัจจุบัน <strong style="display:block;color:#fff;font:700 1.3rem var(--font-display)">${level}</strong><small style="display:block;margin-top:6px">${rankNext(points)}</small></div></div>
+    <h3 class="sh">ระดับสมาชิก</h3>
+    <ul class="rws">
+      <li class="rw"><div class="tx"><b>Silver</b><span>1–2 Points</span></div><span class="tagx">เริ่มต้น</span></li>
+      <li class="rw"><div class="tx"><b>Gold</b><span>3–4 Points</span></div><span class="tagx">ผู้ช่วยเหลือ</span></li>
+      <li class="rw"><div class="tx"><b>Platinum</b><span>5–9 Points</span></div><span class="tagx">ผู้ช่วยเหลือระดับสูง</span></li>
+      <li class="rw"><div class="tx"><b>Conqueror</b><span>10+ Points</span></div><span class="tagx">ระดับสูงสุด</span></li>
+    </ul>
+    <p class="tip">Point ได้รับเมื่อเจ้าของยืนยันว่าได้รับของคืนและส่งรีวิวผู้พบเรียบร้อยแล้วเท่านั้น · 1 รีวิวที่ยืนยันแล้ว = 1 Point</p>
+    <div class="contact"><b>รีวิวที่ได้รับ</b><div class="val">${avg} / 5 ⭐</div><small>${reviews.length} รีวิวที่ยืนยันแล้ว</small></div>`);
+}
+
+async function redeem(id){
+  const r=rewards().find(x=>x.id===id);if(!r)return;
+  if(balance()<r.cost){toast('คะแนนไม่พอ');return}
+  const code='LF-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  try{await saveDoc('redemptions',{id:newId(),uid:me(),name:myName(),rewardId:r.id,title:r.title,cost:r.cost,code,example:!!r.sample,used:false,createdAt:Date.now()});openWallet();toast('แลกสำเร็จ รหัสคูปอง '+code)}
+  catch(e){toast('แลกไม่สำเร็จ ลองใหม่อีกครั้ง')}
+}
+function openRwMgr(){
+  openSheet(`${xBtn}<h2 id="mTitle">จัดการสิทธิประโยชน์</h2>
+  <p class="tip" style="margin-top:6px">เพิ่มสิทธิประโยชน์จริงของโรงเรียนหรือองค์กร เมื่อมีรายการแรก รายการตัวอย่างจะหายไป</p>
+  <ul class="rws" style="margin-top:12px">${S.rewards.map(r=>`<li class="rw"><div class="tx"><b>${esc(r.title)}</b><span>${esc(r.desc||'')} · ${r.cost} คะแนน</span></div><div class="act"><button class="btn danger sm" type="button" data-rwdel="${esc(r.id)}">ลบ</button></div></li>`).join('')||'<li class="tip" style="margin:0">ยังไม่มีรายการจริง (กำลังแสดงตัวอย่าง)</li>'}</ul>
+  <form id="rwf" novalidate>
+   <div class="fld"><label for="r-title">ชื่อสิทธิประโยชน์</label><input id="r-title" type="text" maxlength="60"><span class="err" id="e-rtitle"></span></div>
+   <div class="fld"><label for="r-desc">รายละเอียด / เงื่อนไข</label><input id="r-desc" type="text" maxlength="100"></div>
+   <div class="fld"><label for="r-cost">ใช้กี่คะแนน</label><input id="r-cost" type="text" inputmode="numeric" value="3"><span class="err" id="e-rcost"></span></div>
+   <div class="actions" style="margin:0"><button class="btn brand" type="submit">เพิ่มสิทธิประโยชน์</button><button class="btn line" type="button" data-wallet>กลับ</button></div>
+  </form>`);
+  $('rwf').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const t=$('r-title').value.trim(),c=parseInt($('r-cost').value,10),okc=c>=1&&c<=99;
+    $('e-rtitle').textContent=t?'':'กรุณากรอกชื่อ';$('e-rcost').textContent=okc?'':'กรอกตัวเลข 1-99';
+    if(!t||!okc)return;
+    try{await saveDoc('rewards',{id:newId(),title:t,desc:$('r-desc').value.trim(),cost:c,active:true,createdAt:Date.now()});openRwMgr();toast('เพิ่มสิทธิประโยชน์แล้ว')}
+    catch(err){toast('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง')}
+  });
+}
+
+/* ---------- reviews ---------- */
+const FB_TOPICS=[['search','การค้นหาและตัวกรอง'],['form','ฟอร์มลงประกาศ'],['photo','การถ่ายและอัปโหลดรูป'],['match','การจับคู่รายการ'],['design','หน้าตาและความสวยงาม'],['speed','ความเร็วในการใช้งาน'],['privacy','ความปลอดภัยของข้อมูล'],['points','ระบบคะแนนและสิทธิประโยชน์'],['other','อื่น ๆ']];
+const fbKey=()=>'f_'+me()+'_'+Date.now().toString(36);
+let FB={rating:0,editId:null};
+const starsS=n=>`<span class="stars-s" aria-hidden="true">${[1,2,3,4,5].map(i=>`<span class="${i<=Math.round(n)?'on':''}">${svg('star')}</span>`).join('')}</span>`;
+function renderStars(){const el=$('stars');if(el)el.innerHTML=[1,2,3,4,5].map(i=>`<button class="star${i<=FB.rating?' on':''}" type="button" role="radio" aria-checked="${i===FB.rating}" aria-label="${i} ดาว" data-star="${i}">${svg('star')}</button>`).join('')}
+function openFeedback(){
+  const mine=FB.editId?S.fb.find(f=>f.id===FB.editId):null;FB={rating:mine?mine.rating:0,editId:mine?mine.id:null};
+  openSheet(`${xBtn}<h2 id="mTitle">ให้คะแนนและแนะนำการปรับปรุง</h2>
+   <form id="fbf" novalidate>
+   <div class="fld"><label id="l-stars">คุณพอใจเว็บไซต์นี้แค่ไหน</label><div class="stars" id="stars" role="radiogroup" aria-labelledby="l-stars"></div><span class="err" id="e-stars"></span></div>
+   <fieldset class="fld"><legend>อยากให้ปรับปรุงเรื่องไหน (เลือกได้หลายข้อ)</legend><div class="topics">${FB_TOPICS.map(([k,n])=>`<span><input type="checkbox" id="tp-${k}" value="${k}"${mine&&mine.topics&&mine.topics.includes(k)?' checked':''}><label for="tp-${k}">${esc(n)}</label></span>`).join('')}</div></fieldset>
+   <div class="fld" id="tpOtherBox" hidden><label for="f-tpother">ระบุเรื่องอื่น ๆ ที่อยากให้ปรับปรุง</label><input id="f-tpother" type="text" maxlength="80" value="${esc(mine&&mine.topicOther||'')}"><span class="err" id="e-tpother"></span></div>
+   <div class="fld"><label for="f-cm">ความคิดเห็นเพิ่มเติม (ไม่บังคับ)</label><textarea id="f-cm" maxlength="400" placeholder="อะไรใช้ดี อะไรใช้ยาก หรืออยากได้ฟีเจอร์ใดเพิ่ม">${esc(mine&&mine.comment||'')}</textarea></div>
+   <p class="tip" style="margin:0">ความคิดเห็นจะแสดงโดยไม่ระบุชื่อ</p>
+   <div class="actions" style="margin:0"><button class="btn brand" type="submit" id="fbSend">${mine?'บันทึกการแก้ไข':'โพสต์รีวิว'}</button><button class="btn line" type="button" data-close>ยกเลิก</button></div>
+   </form>`);
+  renderStars();
+  const sync=()=>{$('tpOtherBox').hidden=!$('tp-other').checked};sync();
+  $('fbf').addEventListener('change',e=>{if(e.target.id==='tp-other')sync()});
+  $('fbf').addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(!FB.rating){$('e-stars').textContent='กรุณาเลือกจำนวนดาว';return}
+    const topics=FB_TOPICS.map(t=>t[0]).filter(k=>$('tp-'+k).checked),other=$('f-tpother').value.trim();
+    if(topics.includes('other')&&!other){$('e-tpother').textContent='กรุณาระบุว่าเป็นเรื่องอะไร';$('f-tpother').focus();return}
+    const b=$('fbSend');b.disabled=true;
+    try{await saveDoc('feedback',{id:FB.editId||fbKey(),uid:me(),rating:FB.rating,topics,topicOther:topics.includes('other')?other:'',comment:$('f-cm').value.trim(),createdAt:FB.editId?(S.fb.find(x=>x.id===FB.editId)?.createdAt||Date.now()):Date.now(),updatedAt:Date.now()});FB.editId=null;track('site_feedback_submitted',{rating:FB.rating,topic:topics[0]||'none'});closeSheet();toast('บันทึกรีวิวแล้ว')}
+    catch(err){b.disabled=false;toast('ส่งรีวิวไม่สำเร็จ ลองใหม่อีกครั้ง')}
+  });
+}
+const topicName=k=>(FB_TOPICS.find(t=>t[0]===k)||[0,k])[1];
+function topicCounts(){const tc={};S.fb.forEach(f=>(f.topics||[]).forEach(t=>{tc[t]=(tc[t]||0)+1}));return Object.entries(tc).sort((a,b)=>b[1]-a[1])}
+function fbReport(){
+  const n=S.fb.length,avg=n?(S.fb.reduce((a,f)=>a+f.rating,0)/n).toFixed(1):'-';
+  return `รายงานรีวิว Lost & Found\nคะแนนเฉลี่ย ${avg}/5 จาก ${n} รีวิว\n\nเรื่องที่อยากให้ปรับปรุง\n`+topicCounts().map(([k,c])=>`- ${topicName(k)} : ${c} คน`).join('\n')+`\n\nความคิดเห็น\n`+S.fb.filter(f=>f.comment||f.topicOther).map(f=>`- (${f.rating}/5) ${f.comment||''}${f.topicOther?' [อื่น ๆ: '+f.topicOther+']':''}`).join('\n');
+}
+function renderReview(){
+  const box=$('revBody');if(!box)return;
+  const n=S.fb.length;
+  if(!n){box.innerHTML='<div class="empty"><p><b>ยังไม่มีรีวิว</b></p><p>เป็นคนแรกที่ให้คะแนน และบอกว่าเว็บไซต์ควรปรับปรุงอะไร</p></div>';return}
+  const avg=S.fb.reduce((a,f)=>a+f.rating,0)/n;
+  const dist=[5,4,3,2,1].map(k=>({k,c:S.fb.filter(f=>f.rating===k).length}));
+  const tops=topicCounts();
+  const cm=S.fb.slice().sort((a,b)=>b.createdAt-a.createdAt);
+  box.innerHTML=`<div class="rv"><div><div class="avg"><b>${avg.toFixed(1)}</b><div>${starsS(avg)}<small style="color:var(--muted);display:block">จาก ${n} รีวิว</small></div></div>
+   <div class="dist" style="margin-top:14px">${dist.map(d=>`<div><span>${d.k} ดาว</span><i><u style="width:${Math.round(d.c/n*100)}%"></u></i><span>${d.c}</span></div>`).join('')}</div></div>
+   <div><h3 style="font-size:1rem;margin-bottom:10px">เรื่องที่ผู้ใช้อยากให้ปรับปรุง</h3>
+   <div class="chips">${tops.length?tops.map(([k,c])=>`<span class="chip">${esc(topicName(k))} · ${c}</span>`).join(''):'<span class="tip" style="margin:0">ยังไม่มีข้อเสนอแนะ</span>'}</div>
+   ${cm.length?`<div class="cmts">${cm.map(f=>`<div class="cmt"><span>${starsS(f.rating)}</span>${f.comment?`<span>${esc(f.comment)}</span>`:''}${f.topicOther?`<small>เรื่องอื่น ๆ: ${esc(f.topicOther)}</small>`:''}<small>${esc(fmtDate(isoDay(new Date(f.createdAt))))}${(f.uid===me()||isAdmin())?` · <button class="btn line sm" type="button" data-fbedit="${esc(f.id)}" style="min-height:30px;padding:0 10px">แก้ไข</button> <button class="btn line sm" type="button" data-fbdel="${esc(f.id)}" style="min-height:30px;padding:0 10px">ลบ</button>`:''}</small></div>`).join('')}</div>`:''}
+   ${isAdmin()?'<div class="actions"><button class="btn line sm" type="button" data-fbcopy>คัดลอกรายงานสรุป</button></div>':''}</div></div>`;
+}
+
+/* ---------- help ---------- */
+function openHelp(){
+  openSheet(`${xBtn}
+  <h2 id="mTitle">ช่วยเหลือ · วิธีใช้งาน</h2>
+  <p class="tip" style="margin-top:6px">แตะหัวข้อเพื่อดูวิธีทำทีละขั้น</p>
+  <div class="acc">
+   <details open><summary>ฉันทำของหาย ต้องทำอย่างไร</summary><div class="body"><ol><li>กด "แจ้งของหาย" แล้วเลือก "ฉันทำของหาย"</li><li>แนบรูปของชิ้นนั้นถ้ามี ใส่ชื่อ และเลือกหมวดหมู่ ถ้าเลือก "อื่น ๆ" ให้ระบุว่าคืออะไร</li><li>ใส่สี ยี่ห้อ สถานที่ที่คาดว่าหาย และวันที่</li><li>ใส่ชื่อกับช่องทางติดต่อ แล้วกดลงประกาศ</li><li>ดูรายการ "ที่อาจตรงกัน" ที่ระบบแนะนำ แล้วกดดูข้อมูลติดต่อผู้พบ</li></ol><div><button class="btn lost sm" type="button" data-post="lost">แจ้งของหายเลย</button></div></div></details>
+   <details><summary>ฉันเก็บของได้ ต้องทำอย่างไร</summary><div class="body"><ol><li>กด "แจ้งพบของ" แล้วกด "ถ่ายรูป" ให้เห็นของชัดเจน (ปิดข้อมูลสำคัญบนบัตรหรือเอกสาร)</li><li>ใส่ชื่อ หมวดหมู่ สถานที่ที่พบ และวันที่พบ</li><li>บอกว่าตอนนี้ของอยู่ที่ไหน เช่น ฝากไว้ที่ห้องธุรการ</li><li>เมื่อเจ้าของมารับ กด "ทำเครื่องหมายว่าคืนแล้ว" แล้วรับ 1 คะแนน</li></ol><div><button class="btn found sm" type="button" data-post="found">แจ้งพบของเลย</button></div></div></details>
+   <details><summary>ระบบจับคู่รายการทำงานอย่างไร</summary><div class="body"><p>ระบบเทียบหมวดหมู่ ชื่อสิ่งของ สี ยี่ห้อ และสถานที่ ของประกาศฝั่งตรงข้าม แล้วแสดงรายการที่ใกล้เคียงที่สุดไม่เกิน 3 รายการ เป็นเพียงคำแนะนำ ควรตรวจสอบความเป็นเจ้าของทุกครั้ง</p></div></details>
+   <details><summary>ติดต่อและรับของคืนอย่างปลอดภัย</summary><div class="body"><ul><li>ให้ผู้ติดต่ออธิบายลักษณะเฉพาะของที่ไม่ได้ลงในประกาศ</li><li>นัดรับในที่สาธารณะ เช่น ห้องธุรการ ป้อมรักษาความปลอดภัย</li><li>ไม่โอนเงินล่วงหน้า และไม่ส่งรหัสหรือ OTP ให้ใคร</li><li>ไม่ลงเลขบัตรประชาชนหรือข้อมูลส่วนตัวที่ไม่จำเป็นในประกาศ</li></ul></div></details>
+   <details><summary>คะแนนและสิทธิประโยชน์</summary><div class="body"><ul><li>เจ้าของได้ 1 คะแนนเมื่อยืนยันว่าได้รับของคืน และผู้พบได้อีก 1 คะแนนเมื่อเจ้าของให้รีวิว</li><li>กดปุ่มคะแนนมุมบนเพื่อดูคะแนนและฉายาของคุณ</li><li>คะแนนใช้เพื่อเลื่อนระดับฉายาเท่านั้น ไม่มีการแลกรางวัล</li></ul><div><button class="btn brand sm" type="button" data-wallet>ดูคะแนนของฉัน</button></div></div></details>
+   <details><summary>คำถามที่พบบ่อย</summary><div class="body"><p><b>ลบหรือแก้ไขประกาศได้ไหม</b><br>เจ้าของประกาศเปิดรายละเอียดแล้วกด "ลบประกาศ" ได้ ถ้าต้องการแก้ไข ให้ลบแล้วลงใหม่</p><p><b>ใครเห็นข้อมูลติดต่อของฉัน</b><br>ผู้ที่เปิดเว็บไซต์นี้และกด "ดูข้อมูลติดต่อ" ที่ประกาศของคุณ</p><p><b>เลือก "อื่น ๆ" ต้องทำอย่างไร</b><br>ระบบจะให้พิมพ์ว่าสิ่งของคืออะไร เช่น ร่ม ขวดน้ำ แว่นตา เพื่อให้ค้นหาเจอ</p></div></details>
+  </div>
+  <div class="actions"><button class="btn brand sm" type="button" data-feedback>ให้คะแนน / แนะนำการปรับปรุง</button></div>`);
+}
+
+/* ---------- photos ---------- */
+const MAXP=3,FULL_CAP=70000;
+let PH=[],busy=0,ST=1;
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};i.src=u})}
+function enc(img,max,q){
+  const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);return c.toDataURL('image/jpeg',q);
+}
+async function procFile(file){
+  const img=await loadImg(file);
+  let full='';
+  for(const [m,q] of [[860,.74],[760,.64],[660,.56],[560,.5],[480,.44]]){full=enc(img,m,q);if(full.length<=FULL_CAP)break}
+  if(full.length>FULL_CAP)throw new Error('big');
+  let th=enc(img,340,.6);if(th.length>26000)th=enc(img,260,.5);
+  return {full,thumb:th};
+}
+async function addFiles(files){
+  const err=$('e-photo');err.textContent='';
+  const list=[...files].filter(f=>/^image\//.test(f.type));
+  if(!list.length&&files.length){err.textContent='กรุณาเลือกไฟล์รูปภาพ';return}
+  let skipped=0;
+  for(const f of list){
+    if(PH.length+busy>=MAXP){skipped++;continue}
+    busy++;renderPhotos();
+    try{PH.push(await procFile(f))}catch(e){err.textContent='เปิดหรือย่อรูปบางรูปไม่ได้ ลองใช้รูปอื่น'}
+    busy--;renderPhotos();
+  }
+  if(skipped)err.textContent=`แนบได้สูงสุด ${MAXP} รูป`;
+}
+function renderPhotos(){
+  const g=$('pgrid');if(!g)return;
+  g.innerHTML=PH.map((p,i)=>`<div class="pi"><img src="${p.thumb}" alt="รูปที่แนบ ${i+1}">${i===0?'<em>ภาพหลัก</em>':''}<button type="button" data-rm="${i}" aria-label="ลบรูปที่ ${i+1}">${svg('x')}</button></div>`).join('')+(busy?`<div class="pi" style="display:grid;place-items:center;color:var(--muted);font-size:.8rem">กำลังย่อรูป…</div>`:'');
+  const full=PH.length+busy>=MAXP;
+  $('pick-cam').disabled=full;$('pick-file').disabled=full;
+  $('pcount').textContent=`${PH.length}/${MAXP} รูป`;
+}
+
+/* ---------- wizard ---------- */
+const STEPS=['รูปและประเภท','รายละเอียด','ข้อมูลติดต่อ'];
+function openForm(type){
+  PH=[];busy=0;ST=1;
+  openSheet(`${xBtn}
+  <h2 id="mTitle">ลงประกาศใหม่</h2>
+  <ol class="stepper" id="stepper">${STEPS.map((s,i)=>`<li data-s="${i+1}"><i>${i+1}</i><span>${s}</span></li>`).join('')}</ol>
+  <form id="pf" novalidate>
+   <div class="pane" data-pane="1">
+    <fieldset class="fld"><legend>ประเภทประกาศ</legend>
+     <div class="seg">
+      <input type="radio" name="type" id="t-lost" value="lost"><label class="l" for="t-lost">${svg('alert')}ฉันทำของหาย</label>
+      <input type="radio" name="type" id="t-found" value="found"><label class="f" for="t-found">${svg('check')}ฉันเก็บของได้</label>
+     </div></fieldset>
+    <div class="fld"><label id="l-photo">รูปของสิ่งของ (ไม่บังคับ)</label>
+     <div class="pz" id="pz">
+      ${svg('img')}
+      <b id="pz-t">ถ่ายหรืออัปโหลดรูปของสิ่งของ</b>
+      <p id="pz-h">รูปที่ชัดเจนช่วยให้เจ้าของจำของได้ทันที แนบได้สูงสุด ${MAXP} รูป หรือลากไฟล์มาวางตรงนี้</p>
+      <div class="btns">
+       <button class="btn brand sm" type="button" id="pick-cam" data-pick="cam">${svg('cam')}ถ่ายรูป</button>
+       <button class="btn line sm" type="button" id="pick-file" data-pick="file">${svg('img')}เลือกจากเครื่อง</button>
+      </div>
+      <small id="pcount" style="color:var(--muted)">0/${MAXP} รูป</small>
+      <input class="sr" type="file" id="in-cam" accept="image/*" capture="environment" tabindex="-1" aria-label="ถ่ายรูป">
+      <input class="sr" type="file" id="in-file" accept="image/*" multiple tabindex="-1" aria-label="เลือกรูปจากเครื่อง">
+     </div>
+     <div class="pgrid" id="pgrid"></div>
+     <span class="err" id="e-photo"></span></div>
+    <div class="fld"><label for="f-title">ชื่อสิ่งของ</label><input id="f-title" type="text" maxlength="80" placeholder="เช่น กระเป๋าสตางค์หนังสีน้ำตาล" autocomplete="off"><span class="err" id="e-title"></span></div>
+    <fieldset class="fld"><legend>หมวดหมู่</legend>
+     <div class="cpick rad">${CATS.map(c=>`<span><input type="radio" name="cat" id="c-${c.id}" value="${c.id}"><label for="c-${c.id}" style="--c:${c.c}">${svg(c.ic)}${esc(c.s)}</label></span>`).join('')}</div>
+     <span class="err" id="e-cat"></span></fieldset>
+    <div class="fld" id="otherBox" hidden><label for="f-catother">ระบุว่าคือสิ่งของอะไร</label><input id="f-catother" type="text" maxlength="40" placeholder="เช่น ร่ม ขวดน้ำ แว่นตา ของเล่น"><span class="err" id="e-catother"></span></div>
+   </div>
+
+   <div class="pane" data-pane="2" hidden>
+    <fieldset class="fld"><legend>สีของสิ่งของ (ไม่บังคับ)</legend>
+     <div class="colors">${COLORS.map(c=>`<span class="rad"><input type="radio" name="color" id="k-${c.id}" value="${c.id}"><label for="k-${c.id}"><i class="dot" style="background:${c.h}"></i>${esc(c.n)}</label></span>`).join('')}</div></fieldset>
+    <div class="fld"><label for="f-brand">ยี่ห้อ / รุ่น (ไม่บังคับ)</label><input id="f-brand" type="text" maxlength="60" placeholder="เช่น Apple, Casio, Samsonite"></div>
+    <div class="fld"><label for="f-desc">รายละเอียดเพิ่มเติม (ไม่บังคับ)</label><textarea id="f-desc" maxlength="300" placeholder="ตำหนิ สติกเกอร์ ของที่อยู่ด้านใน หรือจุดสังเกตอื่น ๆ"></textarea><small id="foundTip" hidden>ผู้เก็บของได้: เว้นรายละเอียดเฉพาะบางอย่างไว้ เพื่อใช้ตรวจสอบเจ้าของตัวจริง</small></div>
+    <div class="two">
+     <div class="fld"><label for="f-place" id="l-place">สถานที่</label><input id="f-place" type="text" maxlength="80" placeholder="เช่น โรงอาหารกลาง อาคาร 3 ชั้น 2"><span class="err" id="e-place"></span></div>
+     <div class="fld"><label for="f-date" id="l-date">วันที่</label><input id="f-date" type="date" value="${today()}" max="${today()}"><span class="err" id="e-date"></span></div>
+    </div>
+    <div class="fld" id="keptBox" hidden><label for="f-kept">ตอนนี้ของอยู่ที่ไหน</label><input id="f-kept" type="text" maxlength="80" placeholder="เช่น ฝากไว้ที่ห้องธุรการ / อยู่กับฉัน"></div>
+   </div>
+
+   <div class="pane" data-pane="3" hidden>
+    <div class="two">
+     <div class="fld"><label for="f-name">ชื่อผู้ติดต่อ</label><input id="f-name" type="text" maxlength="60" autocomplete="name"><span class="err" id="e-name"></span></div>
+     <div class="fld"><label for="f-contact">เบอร์โทร / LINE / อีเมล</label><input id="f-contact" type="text" maxlength="80"><span class="err" id="e-contact"></span></div>
+    </div>
+    <label class="check"><input type="checkbox" id="f-agree"><span>ฉันยินยอมให้แสดงชื่อและข้อมูลติดต่อนี้แก่ผู้ที่เปิดเว็บไซต์ และจะไม่ลงข้อมูลส่วนตัวที่ไม่จำเป็น เช่น เลขบัตรประชาชน</span></label>
+    <span class="err" id="e-agree"></span>
+   </div>
+
+   <div class="nav">
+    <button class="btn line" type="button" id="backBtn" data-back hidden>${svg('left')}ย้อนกลับ</button>
+    <div class="r"><button class="btn line" type="button" data-close>ยกเลิก</button><button class="btn brand" type="submit" id="nextBtn">ถัดไป${svg('right')}</button></div>
+   </div>
+  </form>`);
+  $(type==='found'?'t-found':'t-lost').checked=true;
+  const f=$('pf');
+  f.addEventListener('change',e=>{if(e.target.name==='type')syncType();if(e.target.name==='cat')syncCat()});
+  f.addEventListener('submit',onSubmit);
+  $('in-cam').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+  $('in-file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+  const pz=$('pz');
+  ['dragenter','dragover'].forEach(n=>pz.addEventListener(n,e=>{e.preventDefault();pz.classList.add('drag')}));
+  ['dragleave','drop'].forEach(n=>pz.addEventListener(n,e=>{e.preventDefault();pz.classList.remove('drag')}));
+  pz.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files)addFiles(e.dataTransfer.files)});
+  syncType();go(1);renderPhotos();
+}
+const isFound=()=>$('t-found').checked;
+function syncCat(){const v=(document.querySelector('input[name=cat]:checked')||{}).value;$('otherBox').hidden=v!=='other'}
+function syncType(){
+  const f=isFound();
+  $('l-place').textContent=f?'สถานที่ที่พบ':'สถานที่ที่หาย';
+  $('l-date').textContent=f?'วันที่พบ':'วันที่หาย';
+  $('foundTip').hidden=!f;$('keptBox').hidden=!f;
+  $('pz-t').textContent=f?'ถ่ายรูปของที่เก็บได้':'แนบรูปของที่หาย';
+  $('pz-h').textContent=f?`ถ่ายให้เห็นของชัด ๆ แต่ปิดข้อมูลสำคัญบนบัตรหรือเอกสาร แนบได้สูงสุด ${MAXP} รูป`:`ถ้ามีรูปของชิ้นนั้น หรือรูปที่ถ่ายคู่กับของ แนบไว้ได้เลย แนบได้สูงสุด ${MAXP} รูป`;
+}
+function go(n){
+  ST=n;
+  document.querySelectorAll('.pane').forEach(p=>{p.hidden=Number(p.dataset.pane)!==n});
+  document.querySelectorAll('#stepper li').forEach(li=>{
+    const s=Number(li.dataset.s);li.classList.toggle('done',s<n);
+    if(s===n)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');
+    li.querySelector('i').innerHTML=s<n?svg('check'):String(s);
+  });
+  $('backBtn').hidden=n===1;
+  $('nextBtn').innerHTML=n===3?'ลงประกาศ':`ถัดไป${svg('right')}`;
+  $('sheet').scrollTop=0;
+}
+function mark(id,ok,msg){const el=$('f-'+id),er=$('e-'+id);if(el)el.setAttribute('aria-invalid',ok?'false':'true');if(er)er.textContent=ok?'':msg;return ok}
+function validate(n){
+  const v=id=>$(id).value.trim();let first=null;
+  const chk=(ok,focusEl)=>{if(!ok&&!first)first=focusEl};
+  if(n===1){
+    chk(mark('title',!!v('f-title'),'กรุณากรอกชื่อสิ่งของ'),$('f-title'));
+    const hasCat=!!document.querySelector('input[name=cat]:checked');
+    $('e-cat').textContent=hasCat?'':'กรุณาเลือกหมวดหมู่';chk(hasCat,document.querySelector('input[name=cat]'));
+    const cv=(document.querySelector('input[name=cat]:checked')||{}).value;
+    if(cv==='other')chk(mark('catother',!!v('f-catother'),'กรุณาระบุว่าสิ่งของคืออะไร'),$('f-catother'));
+  }
+  if(n===2){
+    chk(mark('place',!!v('f-place'),'กรุณากรอกสถานที่'),$('f-place'));
+    const d=v('f-date');
+    chk(mark('date',!!d&&d<=today(),d?'ไม่สามารถเลือกวันที่ในอนาคต':'กรุณาเลือกวันที่'),$('f-date'));
+  }
+  if(n===3){
+    chk(mark('name',!!v('f-name'),'กรุณากรอกชื่อผู้ติดต่อ'),$('f-name'));
+    chk(mark('contact',!!v('f-contact'),'กรุณากรอกช่องทางติดต่อ'),$('f-contact'));
+    const ag=$('f-agree').checked;$('e-agree').textContent=ag?'':'กรุณาติ๊กยอมรับก่อนลงประกาศ';chk(ag,$('f-agree'));
+  }
+  if(first){first.focus();return false}return true;
+}
+async function onSubmit(e){
+  e.preventDefault();
+  if(!validate(ST))return;
+  if(ST<3){go(ST+1);return}
+  const v=id=>$(id).value.trim();
+  const it={id:newId(),type:isFound()?'found':'lost',title:v('f-title'),cat:document.querySelector('input[name=cat]:checked').value,catOther:document.querySelector('input[name=cat]:checked').value==='other'?v('f-catother'):'',
+    color:(document.querySelector('input[name=color]:checked')||{}).value||'',brand:v('f-brand'),place:v('f-place'),date:v('f-date'),
+    keptAt:isFound()?v('f-kept'):'',desc:v('f-desc'),thumb:PH[0]?PH[0].thumb:'',photoCount:PH.length,
+    name:v('f-name'),contact:v('f-contact'),status:'open',authorId:S.uid||'local',createdAt:Date.now()};
+  const b=$('nextBtn');b.disabled=true;b.textContent='กำลังบันทึก…';
+  try{
+    await put(it,PH.map(p=>p.full));
+    closeSheet();toast('ลงประกาศเรียบร้อยแล้ว');
+    F.tab='all';F.cat='all';F.q='';$('q').value='';render();
+    setTimeout(()=>{if(matches(it).length||it.photoCount)openDetail(it.id)},250);
+  }catch(err){
+    b.disabled=false;b.textContent='ลงประกาศ';
+    toast(err&&err.code==='photo_failed'?'อัปโหลดรูปไม่สำเร็จ ลองลดจำนวนรูปแล้วส่งใหม่':err&&err.code==='invalid_argument'?'บัญชีของคุณไม่มีสิทธิ์ลงประกาศในหน้านี้':(err&&err.code==='quota_exceeded')?'พื้นที่จัดเก็บเต็ม กรุณาลบประกาศเก่าก่อน':'บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+  }
+}
+
+/* ---------- misc ---------- */
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3800)}
+async function copyContact(){
+  const el=$('cval');if(!el)return;
+  try{await navigator.clipboard.writeText(el.textContent);toast('คัดลอกแล้ว')}
+  catch(e){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('เลือกข้อความแล้ว กดคัดลอกได้เลย')}
+}
+const pending={};
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const d=t.dataset;
+  if(d.tab){F.tab=d.tab;render();return}
+  if(d.cat){F.cat=(d.cat==='all'||F.cat===d.cat)?'all':d.cat;if(F.tab==='returned'||d.cat==='all')F.tab='all';render();$('grid').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if('clear' in d){F.cat='all';F.q='';F.tab='all';$('q').value='';render();return}
+  if(d.post){await booted;openForm(d.post);return}
+  if(d.open){openDetail(d.open);return}
+  if('close' in d){closeSheet();return}
+  if(d.reveal){reveal(d.reveal);return}
+  if('copy' in d){copyContact();return}
+  if(d.g!==undefined){const it=all().find(i=>i.id===curDetail);if(it)setGallery(GL,Number(d.g),it);return}
+  if(d.pick){$(d.pick==='cam'?'in-cam':'in-file').click();return}
+  if(d.rm!==undefined){PH.splice(Number(d.rm),1);$('e-photo').textContent='';renderPhotos();return}
+  if('back' in d){go(Math.max(1,ST-1));return}
+  if(d.retopen){const it=S.items.find(i=>i.id===d.retopen);if(it){$('retSlot').innerHTML=retPanel(it);const f=$('f-rto')||document.querySelector('input[name=finder]');if(f)f.focus()}return}
+  if(d.retok){await doReturn(d.retok);return}
+  if('retcancel' in d){$('retSlot').innerHTML='';return}
+  if(d.reopen){const it=S.items.find(i=>i.id===d.reopen);if(it){try{await put({...it,status:'open',returnedAt:null,returnedTo:'',finderId:''});closeSheet();toast('ยกเลิกสถานะคืนแล้ว และเพิกถอนคะแนนของรายการนี้')}catch(err){toast('อัปเดตไม่สำเร็จ ลองใหม่อีกครั้ง')}}return}
+  if('help' in d){openHelp();return}
+  if('wallet' in d){openWallet();return}
+  if('feedback' in d){openFeedback();return}
+  if(d.star){FB.rating=Number(d.star);$('e-stars').textContent='';renderStars();return}
+  if(d.redeem){twoStep(t,'rd'+d.redeem,'แลก',()=>redeem(d.redeem));return}
+  if(d.used){const r=S.reds.find(x=>x.id===d.used);if(r){try{await saveDoc('redemptions',{...r,used:true,usedAt:Date.now()});openWallet()}catch(err){toast('อัปเดตไม่สำเร็จ ลองใหม่อีกครั้ง')}}return}
+  if('rwmgr' in d){openRwMgr();return}
+  if(d.rwdel){twoStep(t,'rw'+d.rwdel,'ลบ',async()=>{try{await delDoc('rewards',d.rwdel);openRwMgr()}catch(err){toast('ลบไม่สำเร็จ')}});return}
+  if(d.fbedit){const f=S.fb.find(x=>x.id===d.fbedit);if(f&&(f.uid===me()||isAdmin())){FB.editId=f.id;openFeedback()}return}
+  if(d.fbdel){const own=S.fb.find(x=>x.id===d.fbdel);if(!own||!(own.uid===me()||S.admin)){toast('คุณไม่มีสิทธิ์ลบรีวิวนี้');return}twoStep(t,'fb'+d.fbdel,'ลบ',async()=>{try{await delDoc('feedback',d.fbdel)}catch(err){toast('ลบไม่สำเร็จ')}});return}
+  if('fbcopy' in d){try{await navigator.clipboard.writeText(fbReport());toast('คัดลอกรายงานแล้ว')}catch(err){toast('คัดลอกไม่ได้ ลองใหม่อีกครั้ง')}return}
+  if(d.del){
+    const id=d.del;
+    if(!pending[id]){pending[id]=1;t.textContent='กดอีกครั้งเพื่อยืนยันลบ';setTimeout(()=>{delete pending[id];if(t.isConnected)t.textContent='ลบประกาศ'},4000);return}
+    delete pending[id];
+    try{await del(id);closeSheet();toast('ลบประกาศแล้ว')}catch(err){toast('ลบไม่สำเร็จ ลองใหม่อีกครั้ง')}
+  }
+});
+$('scrim').addEventListener('click',e=>{if(e.target===$('scrim'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scrim').hidden)closeSheet()});
+$('q').addEventListener('input',e=>{F.q=e.target.value;const t=$('topQ');if(t)t.value=F.q;render()});
+$('topSearch').addEventListener('submit',e=>{e.preventDefault();F.q=$('topQ').value; $('q').value=F.q;track('search',{source:'top',category:$('topCat').value});render();$('grid').scrollIntoView({behavior:'smooth',block:'start'})});
+$('topQ').addEventListener('input',e=>{F.q=e.target.value;$('q').value=F.q;render()});
+$('topCat').addEventListener('change',e=>{F.cat=e.target.value;render();$('cgrid').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('topCat').innerHTML='<option value="all">ทุกหมวดหมู่</option>'+CATS.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();track('search',{source:'hero',category:F.cat});$('grid').scrollIntoView({behavior:'smooth',block:'start'})});
+$('fsort').addEventListener('change',e=>{F.sort=e.target.value;track('sort_changed',{source:e.target.value});render()});
+document.addEventListener('click',e=>{const p=e.target.closest('[data-post]');if(p)track('post_form_opened',{postType:p.dataset.post});const c=e.target.closest('[data-cat]');if(c)track('category_filter_used',{category:c.dataset.cat});const t=e.target.closest('[data-tab]');if(t)track('status_filter_used',{category:t.dataset.tab})});
+track('page_view');
+
+render();
+booted=boot();
+
+/* ---------- local pilot account + private conversation prototype ---------- */
+const PROFILE_KEY='lf-community-profile-v1',CHAT_KEY='lf-community-chat-v1';
+let profile=null,activeChat=null;
+try{profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch(e){}
+function syncAccount(){
+  const b=$('accountButton');if(!b)return;
+  if(profile){b.innerHTML=`<span class="account-pill"><span class="account-avatar">${esc((profile.name||'U').slice(0,1).toUpperCase())}</span>${esc(profile.name)} · ${rank(balance())}</span>`}
+  else b.textContent='เข้าสู่ระบบ';
+}
+function showAuth(){if($('authCover'))$('authCover').hidden=false}
+function hideAuth(){if($('authCover'))$('authCover').hidden=true;syncAccount()}
+$('emailLogin').addEventListener('submit',e=>{e.preventDefault();profile={name:$('authName').value.trim(),email:$('authEmail').value.trim().toLowerCase(),provider:'pilot',id:'pilot_'+$('authEmail').value.trim().toLowerCase()};S.uid=profile.id;localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));hideAuth();toast('เข้าสู่ระบบโหมดทดลองแล้ว')});
+let firebaseAuth=null;
+try{const cfg=window.LF_FIREBASE_CONFIG;if(window.firebase&&cfg&&cfg.apiKey&&cfg.apiKey!=="YOUR_API_KEY"){if(!firebase.apps.length)firebase.initializeApp(cfg);firebaseAuth=firebase.auth();firebaseAuth.onAuthStateChanged(u=>{if(u){profile={id:u.uid,name:u.displayName||u.email||'สมาชิก',email:u.email||'',photo:u.photoURL||'',provider:'google'};S.uid=u.uid;localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));hideAuth();syncAccount();render()}else if(profile&&profile.provider==='google'){profile=null;S.uid=null;localStorage.removeItem(PROFILE_KEY);syncAccount()}})}}catch(e){console.warn('Firebase Auth init:',e)}
+$('googleLogin').addEventListener('click',async()=>{if(!firebaseAuth){toast('Google Login ต้องตั้งค่า Firebase Web App Config และเปิด Google Provider ก่อน');return}try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await firebaseAuth.signInWithRedirect(provider)}catch(e){toast(e.code==='auth/unauthorized-domain'?'กรุณาเพิ่มโดเมนเว็บไซต์ใน Firebase Authorized domains':'เริ่มเข้าสู่ระบบ Google ไม่สำเร็จ: '+(e.message||e.code))}});
+$('accountButton').addEventListener('click',()=>{if(!profile){showAuth();return}openSheet(`${xBtn}<h2 id="mTitle">บัญชีสมาชิก</h2><div class="contact"><b>${esc(profile.name)}</b><span>${esc(profile.email)}</span><span class="rank-pill">${rank(balance())} · ${balance()} Point</span></div><div class="actions"><button class="btn brand" type="button" data-wallet>ดูฉายาของฉัน</button><button class="btn line" id="logoutPilot" type="button">ออกจากระบบ</button></div>`);$('logoutPilot').addEventListener('click',()=>{if(firebaseAuth&&profile?.provider==='google')firebaseAuth.signOut();profile=null;S.uid=null;localStorage.removeItem(PROFILE_KEY);closeSheet();syncAccount();showAuth()})});
+if(profile){S.uid=profile.id;hideAuth()}else showAuth();
+syncAccount();
+
+/* ---------- privacy controls and anonymous usage analytics ---------- */
+function openAnalyticsSettings(){
+  openSheet(`${xBtn}<h2 id="mTitle">ความเป็นส่วนตัวและข้อมูลการใช้งาน</h2>
+    <p class="tip" style="margin:8px 0 14px">การเก็บสถิติเป็นทางเลือกและปิดไว้เป็นค่าเริ่มต้น หากอนุญาต ระบบจะเก็บเฉพาะเหตุการณ์แบบไม่ระบุตัวตน เช่น การค้นหา หมวดหมู่ที่เปิด การเริ่มลงประกาศ และคะแนนความพึงพอใจ เพื่อช่วยปรับปรุงเว็บไซต์</p>
+    <div class="contact"><b>ข้อมูลที่ไม่เก็บในสถิตินี้</b><span>ไม่เก็บชื่อ อีเมล เบอร์โทร ข้อความค้นหา เนื้อหาประกาศ รูปภาพ หรือรหัสสมาชิก</span></div>
+    <div class="actions"><button class="btn ${analyticsEnabled?'danger':'brand'}" id="analyticsToggle" type="button">${analyticsEnabled?'ปิดการเก็บสถิติ':'ยินยอมเก็บสถิติแบบไม่ระบุตัวตน'}</button><button class="btn line" id="analyticsClear" type="button">ลบสถิติในอุปกรณ์นี้</button></div>
+    <p class="admin-lock-note">${S.mode==='shared'?'เมื่อยินยอม สถิติแบบไม่ระบุตัวตนจะถูกส่งไปยังฐานข้อมูลกลางเพื่อให้ผู้ดูแลสรุปภาพรวมได้':'ขณะนี้ข้อมูลสถิติจะอยู่ในเบราว์เซอร์นี้เท่านั้น ไม่ได้ส่งไปยังส่วนกลาง'}</p>`);
+  $('analyticsToggle').addEventListener('click',()=>{analyticsEnabled=!analyticsEnabled;localStorage.setItem(ANALYTICS_CONSENT,analyticsEnabled?'yes':'no');closeSheet();if(analyticsEnabled)track('analytics_consent_enabled');toast(analyticsEnabled?'เปิดการเก็บสถิติแล้ว':'ปิดการเก็บสถิติแล้ว')});
+  $('analyticsClear').addEventListener('click',()=>{if(!confirm('ลบสถิติที่เก็บไว้ในอุปกรณ์นี้ใช่หรือไม่?'))return;S.analytics=[];lsSet(COLS.analytics.k,[]);closeSheet();toast('ลบสถิติในอุปกรณ์นี้แล้ว')});
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-analytics-settings]'))openAnalyticsSettings()});
+function analyticsSummary(){
+  const events=S.analytics||[],counts={};events.forEach(e=>counts[e.type]=(counts[e.type]||0)+1);
+  const labels={page_view:'เข้าชมหน้าเว็บ',search:'ค้นหา',category_filter_used:'ใช้ตัวกรองหมวดหมู่',status_filter_used:'กรองสถานะ',post_form_opened:'เริ่มลงประกาศ',item_created:'สร้างประกาศ',item_updated:'แก้ไขประกาศ',return_marked:'แจ้งว่าส่งคืนแล้ว',return_confirmed:'ยืนยันรับคืน',finder_review_submitted:'รีวิวผู้พบ',site_feedback_submitted:'ส่งความคิดเห็น'};
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({name:labels[k]||k,count:v}));
+}
+function exportAnalytics(){
+  const rows=[['เวลา','เหตุการณ์','หมวดหมู่','แหล่งที่มา','ประเภทประกาศ','คะแนน','หัวข้อ']];
+  (S.analytics||[]).forEach(e=>rows.push([new Date(e.at).toISOString(),e.type,e.category||'',e.source||'',e.postType||'',e.rating||'',e.topic||'']));
+  const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='lost-found-anonymous-analytics.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+/* ---------- in-page Admin (password gate) ---------- */
+let adminUnlocked=false;
+const ADMIN_PASS='Pancake';
+function openAdminGate(){
+  if(adminUnlocked){openAdminPanel();return}
+  openSheet(`${xBtn}<div style="max-width:480px;margin:0 auto;padding-top:8px">
+    <div class="auth-logo" style="margin-bottom:14px;background:#f4e4b8;color:#614812">♙</div>
+    <h2 id="mTitle">Admin · สำหรับผู้ดูแลเว็บไซต์</h2>
+    <p class="tip" style="margin:8px 0 16px">หน้านี้อยู่ภายในเว็บไซต์ ผู้ที่มีรหัสผ่านเท่านั้นจึงจะเข้าสู่ระบบจัดการได้</p>
+    <form id="adminLoginForm">
+      <div class="fld"><label for="adminPassword">รหัสผ่านผู้ดูแล</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required></div>
+      <p class="err" id="adminLoginError"></p>
+      <div class="actions"><button class="btn brand" type="submit">เข้าสู่หน้า Admin</button></div>
+    </form>
+    <p class="admin-lock-note">ระบบจะไม่แสดงหน้าเครื่องมือจัดการจนกว่าจะกรอกรหัสผ่านถูกต้อง · รุ่นทดลองนี้ยังต้องมีการยืนยันสิทธิ์ฝั่งเซิร์ฟเวอร์ก่อนใช้งานจริง</p>
+  </div>`);
+  $('adminLoginForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    if($('adminPassword').value===ADMIN_PASS){adminUnlocked=true;S.admin=true;openAdminPanel()}
+    else{$('adminLoginError').textContent='รหัสผ่านไม่ถูกต้อง กรุณาลองอีกครั้ง';$('adminPassword').value='';$('adminPassword').focus()}
+  });
+}
+function openAdminPanel(){
+  const posts=S.items.filter(x=>!x.sample).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const reviews=S.reviews.filter(r=>!r.ownerAward&&!r.adminAward).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const awards=S.reviews.filter(r=>r.adminAward).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const feedback=S.fb.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const people=new Map();
+  const addPerson=(uid,name)=>{if(!uid||uid==='local')return;const old=people.get(uid);if(!old||(!old.name&&name))people.set(uid,{uid,name:name||old?.name||'สมาชิก'})};
+  S.items.forEach(it=>addPerson(it.authorId,it.name));
+  S.reviews.forEach(r=>{const own=S.items.find(i=>i.id===r.itemId),finder=S.items.find(i=>i.id===r.finderItemId);addPerson(r.ownerId,own?.name);addPerson(r.finderId,finder?.name)});
+  const personOptions=[...people.values()].sort((a,b)=>a.name.localeCompare(b.name,'th')).map(u=>`<option value="${esc(u.uid)}">${esc(u.name)} · ${esc(u.uid.slice(0,12))}</option>`).join('');
+  const summary=analyticsSummary();
+  const total=Object.values(S.analytics.reduce((o,e)=>(o[e.type]=(o[e.type]||0)+1,o),{})).reduce((a,b)=>a+b,0);
+  openSheet(`${xBtn}<div class="admin-panel">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div><p class="eyebrow" style="background:var(--surface-2);color:var(--brand);margin:0 0 8px">CONTROL CENTER</p><h2 id="mTitle">จัดการเว็บไซต์ · Admin</h2><p class="tip" style="margin-top:5px">จัดการประกาศ คะแนนสมาชิก รีวิว และสถิติการใช้งาน</p></div>
+      <button class="btn line sm" id="adminLock" type="button">ออกจากระบบ Admin</button>
+    </div>
+    <div class="admin-metrics"><div class="admin-metric"><b>${posts.length}</b><small>ประกาศจริง</small></div><div class="admin-metric"><b>${reviews.length}</b><small>รีวิวผู้พบ</small></div><div class="admin-metric"><b>${feedback.length}</b><small>ความคิดเห็น</small></div></div>
+    <h3 class="admin-section-title">เพิ่มคะแนนให้สมาชิก</h3>
+    <p class="tip">ผู้ดูแลสามารถเพิ่ม +1 Point ให้สมาชิกได้ไม่จำกัดครั้ง โดยแต่ละครั้งจะถูกบันทึกเป็นประวัติแยกต่างหาก</p>
+    <form id="adminAwardForm" class="admin-award-form">
+      <div class="fld"><label for="adminTargetSelect">เลือกสมาชิกจากประกาศ / รีวิว</label><select id="adminTargetSelect"><option value="">เลือกสมาชิก (หรือกรอก User ID ด้านล่าง)</option>${personOptions}</select></div>
+      <div class="fld"><label for="adminTargetUid">User ID ของสมาชิก</label><input id="adminTargetUid" maxlength="180" placeholder="กรอก User ID ให้ตรงกับบัญชีสมาชิก" required></div>
+      <div class="fld"><label for="adminAwardReason">เหตุผล (ไม่บังคับ)</label><input id="adminAwardReason" maxlength="120" placeholder="เช่น ช่วยเหลือกิจกรรมของโรงเรียน"></div>
+      <div class="actions"><button class="btn brand" type="submit">+1 เพิ่มคะแนนให้สมาชิก</button></div>
+      <p class="err" id="adminAwardError"></p>
+    </form>
+    <h3 class="admin-section-title">สถิติการใช้งานแบบไม่ระบุตัวตน</h3>
+    <div class="admin-metrics"><div class="admin-metric"><b>${total}</b><small>เหตุการณ์ที่บันทึก</small></div><div class="admin-metric"><b>${analyticsEnabled?'เปิด':'ปิด'}</b><small>สถานะในอุปกรณ์นี้</small></div><div class="admin-metric"><b>90 วัน</b><small>ช่วงเก็บสถิติในเครื่อง</small></div></div>
+    <p class="tip">${S.mode==='shared'?'แสดงข้อมูลสถิติจากฐานข้อมูลกลาง เฉพาะผู้ใช้ที่ยินยอม':'โหมดนี้เก็บสถิติในเบราว์เซอร์นี้เท่านั้น จึงยังไม่ใช่ภาพรวมจากสมาชิกทุกคน'}</p>
+    <div class="admin-list">${summary.length?summary.map(x=>`<div class="admin-row"><div class="info"><b>${esc(x.name)}</b><small>จำนวนครั้ง</small></div><b>${x.count}</b></div>`).join(''):'<p class="tip">ยังไม่มีสถิติที่ได้รับความยินยอม</p>'}</div>
+    <div class="actions"><button class="btn line sm" id="adminExportAnalytics" type="button">ส่งออกสถิติ CSV</button><button class="btn line sm" id="adminPrivacy" type="button">ตั้งค่าความเป็นส่วนตัว</button></div>
+    <h3 class="admin-section-title">ประวัติการเพิ่มคะแนนโดย Admin</h3>
+    <div class="admin-list">${awards.length?awards.slice(0,20).map(a=>`<div class="admin-row"><div class="info"><b>+1 Point · ${esc(a.finderId)}</b><small>${esc(a.adminNote||'ไม่มีเหตุผลระบุ')} · ${new Date(a.createdAt||Date.now()).toLocaleDateString('th-TH')}</small></div></div>`).join(''):'<p class="tip">ยังไม่มีประวัติการเพิ่มคะแนน</p>'}</div>
+    <h3 class="admin-section-title">จัดการประกาศ</h3>
+    <div class="admin-list">${posts.length?posts.map(it=>`<div class="admin-row"><div class="info"><b>${esc(it.title)}</b><small>${TYPE[it.type]||'ประกาศ'} · ${it.status==='returned'?'รับคืนแล้ว':'รอดำเนินการ'} · ${esc(it.name||'สมาชิก')}</small></div><div class="actions"><button class="btn danger sm" type="button" data-admin-delete-item="${esc(it.id)}">ลบ</button></div></div>`).join(''):'<p class="tip">ยังไม่มีประกาศจากสมาชิก</p>'}</div>
+    <h3 class="admin-section-title">จัดการรีวิวผู้พบ</h3>
+    <div class="admin-list">${reviews.length?reviews.map(r=>`<div class="admin-row"><div class="info"><b>${'★'.repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))}${'☆'.repeat(5-Math.max(0,Math.min(5,Number(r.rating)||0)))}</b><small>${esc(r.comment||'ไม่มีข้อความ')} · ${new Date(r.createdAt||Date.now()).toLocaleDateString('th-TH')}</small></div><div class="actions"><button class="btn danger sm" type="button" data-admin-delete-review="${esc(r.id)}">ลบ</button></div></div>`).join(''):'<p class="tip">ยังไม่มีรีวิวผู้พบ</p>'}</div>
+    <h3 class="admin-section-title">จัดการความคิดเห็นเว็บไซต์</h3>
+    <div class="admin-list">${feedback.length?feedback.map(r=>`<div class="admin-row"><div class="info"><b>${'★'.repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))}${'☆'.repeat(5-Math.max(0,Math.min(5,Number(r.rating)||0)))}</b><small>${esc(r.comment||r.topicOther||'ไม่มีข้อความ')} · ${new Date(r.createdAt||Date.now()).toLocaleDateString('th-TH')}</small></div><div class="actions"><button class="btn danger sm" type="button" data-admin-delete-feedback="${esc(r.id)}">ลบ</button></div></div>`).join(''):'<p class="tip">ยังไม่มีความคิดเห็นเว็บไซต์</p>'}</div>
+  </div>`);
+  $('adminTargetSelect').addEventListener('change',()=>{$('adminTargetUid').value=$('adminTargetSelect').value});
+  $('adminAwardForm').addEventListener('submit',async e=>{
+    e.preventDefault();const uid=$('adminTargetUid').value.trim();if(!uid){$('adminAwardError').textContent='กรุณาเลือกสมาชิกหรือกรอก User ID';return}
+    const award={id:'admin_point_'+newId(),finderId:uid,adminAward:true,verified:true,adminBy:me(),adminNote:$('adminAwardReason').value.trim(),createdAt:Date.now()};
+    const b=$('adminAwardForm').querySelector('button[type=submit]');b.disabled=true;
+    try{await saveDoc('reviews',award);track('admin_point_awarded');openAdminPanel();toast('เพิ่ม 1 Point ให้สมาชิกแล้ว')}catch(err){b.disabled=false;$('adminAwardError').textContent='เพิ่มคะแนนไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อและสิทธิ์ฐานข้อมูล'}
+  });
+  $('adminExportAnalytics').addEventListener('click',exportAnalytics);
+  $('adminPrivacy').addEventListener('click',openAnalyticsSettings);
+  $('adminLock').addEventListener('click',()=>{adminUnlocked=false;S.admin=false;closeSheet();toast('ออกจากระบบ Admin แล้ว')});
+  $('sheet').querySelectorAll('[data-admin-delete-item]').forEach(b=>b.addEventListener('click',async()=>{const id=b.dataset.adminDeleteItem;if(!confirm('ยืนยันลบประกาศนี้ใช่หรือไม่?'))return;try{await del(id);openAdminPanel();toast('ลบประกาศแล้ว')}catch(e){toast('ลบประกาศไม่สำเร็จ')}}));
+  $('sheet').querySelectorAll('[data-admin-delete-review]').forEach(b=>b.addEventListener('click',async()=>{const id=b.dataset.adminDeleteReview;if(!confirm('ยืนยันลบรีวิวนี้ใช่หรือไม่?'))return;try{await delDoc('reviews',id);openAdminPanel();toast('ลบรีวิวแล้ว')}catch(e){toast('ลบรีวิวไม่สำเร็จ')}}));
+  $('sheet').querySelectorAll('[data-admin-delete-feedback]').forEach(b=>b.addEventListener('click',async()=>{const id=b.dataset.adminDeleteFeedback;if(!confirm('ยืนยันลบความคิดเห็นนี้ใช่หรือไม่?'))return;try{await delDoc('feedback',id);openAdminPanel();toast('ลบความคิดเห็นแล้ว')}catch(e){toast('ลบความคิดเห็นไม่สำเร็จ')}}));
+}
+$('adminEntry').addEventListener('click',openAdminGate);
+
+const getChats=()=>{try{return JSON.parse(localStorage.getItem(CHAT_KEY)||'{}')}catch(e){return {}}};
+const saveChats=x=>localStorage.setItem(CHAT_KEY,JSON.stringify(x));
+function openPrivateChat(item){
+  if(!profile){showAuth();toast('กรุณาเข้าสู่ระบบก่อนเริ่มแชท');return}
+  const peer=item.authorId||'owner',key=[String(item.id),String(profile.id),String(peer)].sort().join('__');activeChat={key,item};
+  const chats=getChats(),msgs=chats[key]||[];
+  openSheet(`${xBtn}<h2 id="mTitle">แชทส่วนตัว</h2><p class="tip" style="margin:4px 0">สนทนาเกี่ยวกับ: <b>${esc(item.title)}</b></p><div class="chat-box"><div class="chat-messages" id="chatMessages">${msgs.map(m=>`<div class="chat-msg ${m.from===profile.id?'mine':''}">${esc(m.text)}<small>${esc(m.name)} · ${new Date(m.at).toLocaleString('th-TH')}</small></div>`).join('')||'<p class="tip">เริ่มต้นสนทนาเกี่ยวกับสิ่งของชิ้นนี้</p>'}</div><form class="chat-compose" id="chatCompose"><input id="chatText" maxlength="500" placeholder="พิมพ์ข้อความ..." required><button class="btn brand sm" type="submit">ส่ง</button></form></div><p class="tip">หมายเหตุ: แชทเวอร์ชันนี้เป็นตัวอย่างที่บันทึกในเบราว์เซอร์เครื่องนี้เท่านั้น ยังไม่ใช่แชทเรียลไทม์ข้ามบัญชี</p>`);
+  $('chatCompose').addEventListener('submit',e=>{e.preventDefault();const text=$('chatText').value.trim();if(!text)return;const data=getChats();data[key]=data[key]||[];data[key].push({from:profile.id,name:profile.name,text,at:Date.now()});saveChats(data);openPrivateChat(item)});
+  const box=$('chatMessages');box.scrollTop=box.scrollHeight;
+}
+const oldReveal=reveal;
+reveal=function(id){const it=all().find(x=>x.id===id);if(!it)return;const box=$('contactBox');box.innerHTML=`<div class="contact"><div><small>ผู้โพสต์</small><div>${esc(it.name||'สมาชิก Lost & Found')}</div></div><div><small>ช่องทางติดต่อที่ผู้โพสต์ระบุ</small><div class="val">${esc(it.contact||'ยังไม่ระบุ')}</div></div><div class="actions"><button class="btn brand sm" type="button" id="privateChatStart">เริ่มแชทส่วนตัว</button></div></div>`;$('privateChatStart').addEventListener('click',()=>openPrivateChat(it))};
+const oldOpenDetail=openDetail;
+openDetail=function(id){oldOpenDetail(id);const it=all().find(x=>x.id===id);if(!it||it.status==='returned')return;const slot=$('contactBox');if(slot){const b=document.createElement('button');b.className='btn brand sm chat-cta';b.type='button';b.textContent='เริ่มแชทส่วนตัว';b.addEventListener('click',()=>openPrivateChat(it));slot.appendChild(b)}};
+const oldRender=render;
+render=function(){oldRender();syncAccount();const p=$('ptsN');if(p)p.textContent=balance()};
+/* Prevent anonymous posting in the pilot. Existing local posts remain readable. */
+const oldOpenForm=openForm;
+openForm=function(type){if(!profile){showAuth();toast('เข้าสู่ระบบก่อนลงประกาศ');return}oldOpenForm(type)};
+
+})();
+</script>
+
+</body></html>
